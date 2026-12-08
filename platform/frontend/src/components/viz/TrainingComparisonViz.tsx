@@ -81,6 +81,9 @@ export default function TrainingComparisonViz() {
         ))}
       </div>
 
+      {/* Animation off: Recharts 2 redraws every line from zero length on each toggle or
+          resize, and dashed lines rebuild a huge dasharray per frame, so curves vanished
+          for seconds. The curves are deterministic, so nothing is lost by drawing instantly. */}
       <ResponsiveContainer width="100%" height={280}>
         <LineChart data={mergedData} margin={{ top: 5, right: 10, bottom: 20, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" />
@@ -90,11 +93,12 @@ export default function TrainingComparisonViz() {
           <Legend />
           {selected.map((i) => (
             <Line key={`t${i}`} type="monotone" dataKey={`train_${i}`} name={`${PRESETS[i].label} Train`}
-              stroke={PRESETS[i].color} dot={false} strokeWidth={2} />
+              stroke={PRESETS[i].color} dot={false} strokeWidth={2} isAnimationActive={false} />
           ))}
           {selected.map((i) => (
             <Line key={`v${i}`} type="monotone" dataKey={`val_${i}`} name={`${PRESETS[i].label} Val`}
-              stroke={PRESETS[i].color} dot={false} strokeWidth={2} strokeDasharray="5 5" />
+              stroke={PRESETS[i].color} dot={false} strokeWidth={2} strokeDasharray="5 5"
+              isAnimationActive={false} />
           ))}
         </LineChart>
       </ResponsiveContainer>

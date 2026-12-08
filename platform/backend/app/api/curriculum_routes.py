@@ -4,10 +4,15 @@ import base64
 import html
 import re
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from app.auth.dependencies import authenticate_token
 
 router = APIRouter(prefix="/api/curriculum", tags=["curriculum"])
+# Most curriculum files are public; the token is only consulted for staff-only material.
+_optional_bearer = HTTPBearer(auto_error=False)
 
 import os
 
@@ -43,11 +48,12 @@ FILE_MAP = {
     },
     "rubric": {
         "formats": [("rubric.md", "text/markdown")],
-        "label": "評分標準",
+        "label": "評量規準",
     },
     "teacher-guide": {
         "formats": [("teacher-guide.md", "text/markdown")],
         "label": "教師手冊",
+        "staff_only": True,
     },
 }
 
@@ -182,7 +188,9 @@ def _md_to_html(md_path: Path, title: str, week_id: int | None = None) -> str:
             pending_header = _parse_row(line)
             continue
 
-        if line.startswith("### "):
+        if line.strip() in ("---", "***", "___"):
+            html_lines.append('<hr class="md-hr"/>')
+        elif line.startswith("### "):
             html_lines.append(f"<h3>{line[4:]}</h3>")
         elif line.startswith("## "):
             html_lines.append(f"<h2>{line[3:]}</h2>")
@@ -219,6 +227,7 @@ def _md_to_html(md_path: Path, title: str, week_id: int | None = None) -> str:
   code {{ font-family: "Consolas", monospace; font-size: 14px; }}
   code.inline {{ background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 13px; }}
   li {{ margin-left: 20px; }}
+  hr.md-hr {{ border: 0; border-top: 1px solid #d1d5db; margin: 24px 0; }}
   img.md-img, figure.md-figure svg {{ max-width: 100%; height: auto; display: block; margin: 16px auto; }}
   figure.md-figure {{ margin: 20px 0; text-align: center; }}
   figure.md-figure figcaption {{ font-size: 13px; color: #6b7280; margin-top: 6px; }}
@@ -267,34 +276,90 @@ async def get_curriculum_asset(week_id: int, subpath: str):
     return FileResponse(asset_path)
 
 
+def _html_download(html_content: str, ascii_name: str, label_name: str) -> HTMLResponse:
+    return HTMLResponse(
+        content=html_content,
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="{ascii_name}"; '
+                f"filename*=UTF-8''{quote(label_name)}"
+            )
+        },
+    )
+
+
+def _require_staff(credentials: HTTPAuthorizationCredentials | None) -> dict:
+    """Teacher-only material: resolve the bearer token and insist on teacher/admin."""
+    if credentials is None:
+        raise HTTPException(401, "需要教師或管理員登入")
+    user = authenticate_token(credentials.credentials)
+    if user["role"] not in ("admin", "teacher"):
+        raise HTTPException(403, "需要教師或管理員權限")
+    return user
+
+
+# Assessment toolkit (curriculum/assessment). Teacher-facing: templates carry answer keys.
+ASSESSMENT_MAP = {
+    "concept-quiz-template": ("concept-quiz-template.md", "概念理解測驗模板"),
+    "satisfaction-survey": ("satisfaction-survey.md", "平台使用滿意度問卷"),
+    "project-rubric": ("project-rubric.md", "期末專題評分表"),
+}
+
+
+@router.get("/assessment")
+async def list_assessment_tools(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_optional_bearer),
+):
+    _require_staff(credentials)
+    return {"tools": [
+        {"key": key, "label": label, "url": f"/api/curriculum/assessment/{key}",
+         "exists": (CURRICULUM_DIR / "assessment" / filename).is_file()}
+        for key, (filename, label) in ASSESSMENT_MAP.items()
+    ]}
+
+
+@router.get("/assessment/{tool}")
+async def download_assessment_tool(
+    tool: str,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_optional_bearer),
+):
+    _require_staff(credentials)
+    if tool not in ASSESSMENT_MAP:
+        raise HTTPException(404, "Unknown assessment tool")
+    filename, label = ASSESSMENT_MAP[tool]
+    path = CURRICULUM_DIR / "assessment" / filename
+    if not path.is_file():
+        raise HTTPException(404, "Assessment tool not found")
+    return _html_download(_md_to_html(path, label), f"{tool}.html", f"{label}.html")
+
+
 @router.get("/week/{week_id}/{file_type}")
-async def download_curriculum_file(week_id: int, file_type: str):
+async def download_curriculum_file(
+    week_id: int,
+    file_type: str,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_optional_bearer),
+):
     if week_id < 1 or week_id > 18:
         raise HTTPException(404, "Invalid week")
     if file_type not in FILE_MAP:
         raise HTTPException(404, f"Unknown file type: {file_type}")
 
     entry = FILE_MAP[file_type]
+    if entry.get("staff_only"):
+        _require_staff(credentials)
     week_dir = CURRICULUM_DIR / f"week-{week_id:02d}"
 
     # Try each format in priority order
     for filename, media_type in entry["formats"]:
         file_path = week_dir / filename
         if file_path.exists():
-            if media_type == "text/markdown" and file_type in ("lecture", "slides", "assignment"):
+            if media_type == "text/markdown":
                 # Convert markdown to styled HTML for better printability
                 title = f"第 {week_id} 週 - {entry['label']}"
-                html_content = _md_to_html(file_path, title, week_id=week_id)
-                ascii_name = f"week-{week_id:02d}-{file_type}.html"
-                utf8_name = quote(f"week-{week_id:02d}-{entry['label']}.html")
-                return HTMLResponse(
-                    content=html_content,
-                    headers={
-                        "Content-Disposition": (
-                            f'attachment; filename="{ascii_name}"; '
-                            f"filename*=UTF-8''{utf8_name}"
-                        )
-                    },
+                return _html_download(
+                    _md_to_html(file_path, title, week_id=week_id),
+                    f"week-{week_id:02d}-{file_type}.html",
+                    f"week-{week_id:02d}-{entry['label']}.html",
                 )
             return FileResponse(
                 path=file_path,

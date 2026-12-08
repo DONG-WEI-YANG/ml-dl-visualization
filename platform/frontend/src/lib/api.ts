@@ -64,3 +64,25 @@ export function createWebSocket(path: string, token?: string): WebSocket {
     : `${wsBase}${path}`;
   return new WebSocket(url);
 }
+
+/** Download a protected file: a plain <a download> cannot carry the bearer token. */
+export async function downloadWithAuth(path: string, token: string | null | undefined, fallbackName: string): Promise<void> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    throw new APIError(res.status === 401 ? "unauthorized" : res.status >= 500 ? "server" : "unknown",
+      `API error: ${res.status}`, res.status);
+  }
+  const disposition = res.headers.get("Content-Disposition") ?? "";
+  const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+  const name = utf8 ? decodeURIComponent(utf8[1]) : fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

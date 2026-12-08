@@ -67,4 +67,32 @@ def seed_quiz_questions(conn: sqlite3.Connection, *, bundle: dict | None = None)
              q['answer'], q['explanation'], q['category']),
         )
         inserted += cursor.rowcount
-    return {'version': bundle['version'], 'inserted': inserted, 'total': len(bundle['questions'])}
+    corrected = apply_seed_corrections(conn)
+    return {'version': bundle['version'], 'inserted': inserted, 'total': len(bundle['questions']),
+            'corrected': corrected}
+
+
+# Text fixes for questions already seeded into live databases. A row is updated only
+# while its options still equal the published wrong text, so teacher edits always win.
+SEED_CORRECTIONS = (
+    ('curriculum-w07-q01',
+     ['限制模型複雜度以緩解過擬合', '保證训练誤差為零', '使所有葉節點消失'],
+     ['限制模型複雜度以緩解過擬合', '保證訓練誤差為零', '使所有葉節點消失']),
+)
+
+
+def apply_seed_corrections(conn: sqlite3.Connection) -> int:
+    fixed = 0
+    for qid, old, new in SEED_CORRECTIONS:
+        row = conn.execute('SELECT options FROM quiz_questions WHERE id = ?', (qid,)).fetchone()
+        if row is None:
+            continue
+        try:
+            current = json.loads(row[0])
+        except (TypeError, ValueError):
+            continue
+        if current == old:
+            conn.execute('UPDATE quiz_questions SET options = ? WHERE id = ?',
+                         (json.dumps(new, ensure_ascii=False), qid))
+            fixed += 1
+    return fixed

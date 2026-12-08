@@ -153,6 +153,22 @@ def init_db():
         INSERT OR IGNORE INTO enrollments(student_id, semester, class_name)
         SELECT id, semester, class_name FROM users WHERE role = 'student';
         CREATE INDEX IF NOT EXISTS idx_events_student_term ON learning_events(student_id, semester);
+        -- Satisfaction survey: who answered is kept apart from what was answered.
+        CREATE TABLE IF NOT EXISTS survey_submissions (
+            user_id INTEGER NOT NULL REFERENCES users(id),
+            semester TEXT NOT NULL,
+            phase TEXT NOT NULL,
+            PRIMARY KEY(user_id, semester, phase)
+        );
+        CREATE TABLE IF NOT EXISTS survey_responses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            semester TEXT NOT NULL,
+            class_name TEXT NOT NULL DEFAULT '',
+            phase TEXT NOT NULL,
+            answers TEXT NOT NULL,
+            submitted_on TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_survey_term ON survey_responses(semester, class_name, phase);
     """)
     existing = conn.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1").fetchone()
     if not existing:

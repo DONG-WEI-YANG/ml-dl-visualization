@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { fetchAPI } from "../lib/api";
 import { useAuth } from "../hooks/useAuth";
+import SurveySummaryPanel, { AssessmentToolsCard } from "../components/survey/SurveySummaryPanel";
 import {
   BarChart,
   Bar,
@@ -47,7 +48,8 @@ interface StudentAnalytics {
 }
 
 export default function Dashboard() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const isStaff = user?.role === "teacher" || user?.role === "admin";
   const [roster, setRoster] = useState<RosterStudent[]>([]);
   const [filters, setFilters] = useState({ academic_year: "", semester: "", class_name: "" });
   const [query, setQuery] = useState("");
@@ -162,6 +164,16 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </div>
       )}
+
+      {isStaff && (() => {
+        const applied = new URLSearchParams(query);
+        return (
+          <>
+            <SurveySummaryPanel token={token} semester={applied.get("semester") ?? ""} className={applied.get("class_name") ?? ""} />
+            <AssessmentToolsCard token={token} />
+          </>
+        );
+      })()}
 
       {/* Student Lookup */}
       <div className="border border-gray-200 rounded-xl p-6">

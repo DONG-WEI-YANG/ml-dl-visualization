@@ -15,6 +15,7 @@ const AdminSettings = lazy(() => import("./pages/AdminSettings"));
 const UserManagement = lazy(() => import("./pages/UserManagement"));
 const QuizManagement = lazy(() => import("./pages/QuizManagement"));
 const AuditLog = lazy(() => import("./pages/AuditLog"));
+const SurveyPage = lazy(() => import("./pages/SurveyPage"));
 
 function RouteFallback() {
   return <div className="p-8 text-center text-sm text-gray-500" role="status">載入頁面中…</div>;
@@ -64,6 +65,7 @@ export default function App() {
               <Route index element={<Home />} />
               <Route path="week/:weekId" element={<WeekPage />} />
               <Route path="dashboard" element={<RequireVerified><Dashboard /></RequireVerified>} />
+              <Route path="survey" element={<RequireVerified><SurveyPage /></RequireVerified>} />
               <Route path="admin" element={<RequireVerified><AdminSettings /></RequireVerified>} />
               <Route path="admin/users" element={<RequireVerified><UserManagement /></RequireVerified>} />
               <Route path="admin/quiz" element={<RequireVerified><QuizManagement /></RequireVerified>} />

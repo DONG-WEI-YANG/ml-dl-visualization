@@ -62,7 +62,7 @@ def get_local_runtime_warnings() -> tuple[str, ...]:
         from huggingface_hub.constants import HF_HUB_CACHE
 
         cache_path = Path(HF_HUB_CACHE) / (
-            "models--sentence-transformers--paraphrase-multilingual-MiniLM-L6-v2"
+            "models--sentence-transformers--paraphrase-multilingual-MiniLM-L12-v2"
         ) / "snapshots"
         if not cache_path.is_dir() or not any(cache_path.iterdir()):
             warnings.append("semantic_model_uncached")

@@ -173,7 +173,7 @@ model.load_state_dict(torch.load('week12_cnn_cifar10.pth'))
 
 ### Q2: 特徵圖提取失敗
 - 確認 hook 註冊在正確的層上
-- 打印模型結構 (`print(model)`) 確認層名
+- 列印模型結構 (`print(model)`) 確認層名
 - 確認 forward hook 的 callback 格式正確
 
 ### Q3: CIFAR-10 訓練準確率很低

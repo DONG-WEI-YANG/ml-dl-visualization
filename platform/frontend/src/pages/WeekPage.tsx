@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { lazy, Suspense, useState, useCallback } from "react";
 import { WEEKS } from "../types";
-import { API_BASE } from "../lib/api";
+import { API_BASE, downloadWithAuth } from "../lib/api";
 import ChatPanel from "../components/llm/ChatPanel";
 import QuizPanel from "../components/quiz/QuizPanel";
 import ConceptCards from "../components/concepts/ConceptCards";
@@ -29,18 +29,36 @@ const weekComponents: Record<number, React.LazyExoticComponent<React.ComponentTy
   18: lazy(() => import("../components/viz/ProjectShowcaseViz")),
 };
 
+const MATERIALS = [
+  { name: "講義", icon: "📄", type: "lecture", format: "PDF/HTML" },
+  { name: "投影片", icon: "📊", type: "slides", format: "PDF/HTML" },
+  { name: "Notebook", icon: "📓", type: "notebook", format: "ipynb" },
+  { name: "作業", icon: "✏️", type: "assignment", format: "PDF/HTML" },
+  { name: "評量規準", icon: "📋", type: "rubric", format: "HTML" },
+];
+
+const materialClass =
+  "flex items-center justify-between px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors";
+
 export default function WeekPage() {
   const { weekId } = useParams();
   const week = Number(weekId);
   const weekInfo = WEEKS.find((w) => w.id === week);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatPinned, setChatPinned] = useState(false);
-  const { cloudStatus, retryVerification } = useAuth();
+  const { cloudStatus, retryVerification, user, token } = useAuth();
+  const isStaff = user?.role === "teacher" || user?.role === "admin";
+  const [guideError, setGuideError] = useState("");
   const cloudAvailable = cloudStatus === "ready";
 
   const openChat = useCallback(() => setChatOpen(true), []);
   const closeChat = useCallback(() => { setChatOpen(false); setChatPinned(false); }, []);
   const togglePin = useCallback(() => setChatPinned((p) => !p), []);
+  const downloadTeacherGuide = useCallback(() => {
+    setGuideError("");
+    downloadWithAuth(`/api/curriculum/week/${week}/teacher-guide`, token, `week-${week}-teacher-guide.html`)
+      .catch(() => setGuideError("教師手冊下載失敗，請重新登入後再試"));
+  }, [week, token]);
 
   if (!weekInfo) {
     return (
@@ -106,17 +124,12 @@ export default function WeekPage() {
               本週教材
             </h2>
             <div className="grid grid-cols-2 gap-2">
-              {[
-                { name: "講義", icon: "📄", type: "lecture", format: "PDF/HTML" },
-                { name: "投影片", icon: "📊", type: "slides", format: "PDF/HTML" },
-                { name: "Notebook", icon: "📓", type: "notebook", format: "ipynb" },
-                { name: "作業", icon: "✏️", type: "assignment", format: "PDF/HTML" },
-              ].map((item) => (
+              {MATERIALS.map((item) => (
                 <a
                   key={item.name}
                   href={`${API_BASE}/api/curriculum/week/${week}/${item.type}`}
                   download
-                  className="flex items-center justify-between px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                  className={materialClass}
                 >
                   <span className="flex items-center gap-2">
                     <span>{item.icon}</span>
@@ -125,7 +138,21 @@ export default function WeekPage() {
                   <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">{item.format}</span>
                 </a>
               ))}
+              {isStaff && (
+                <button
+                  type="button"
+                  onClick={downloadTeacherGuide}
+                  className={`${materialClass} text-left`}
+                >
+                  <span className="flex items-center gap-2">
+                    <span>🧑‍🏫</span>
+                    教師手冊
+                  </span>
+                  <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">教師限定</span>
+                </button>
+              )}
             </div>
+            {guideError && <p role="alert" className="mt-2 text-xs text-red-600">{guideError}</p>}
           </div>
           </CloudFeatureGate>
         </div>

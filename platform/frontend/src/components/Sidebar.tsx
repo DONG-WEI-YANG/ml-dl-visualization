@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import {
-  BarChart3, ClipboardList, KeyRound, LogOut, PanelLeftClose, PanelLeftOpen,
+  BarChart3, ClipboardList, MessageSquareHeart, KeyRound, LogOut, PanelLeftClose, PanelLeftOpen,
   ScrollText, Settings, Users, type LucideIcon,
 } from "lucide-react";
 import { WEEKS } from "../types";
@@ -55,6 +55,9 @@ export default function Sidebar() {
 
   const navItems: NavItem[] = [
     { to: "/dashboard", label: "學習分析", Icon: BarChart3, active: "bg-green-50 text-green-700" },
+    ...(user?.role === "student"
+      ? [{ to: "/survey", label: "滿意度問卷", Icon: MessageSquareHeart, active: "bg-pink-50 text-pink-700" }]
+      : []),
     ...(user?.role === "admin" ? ADMIN_ITEMS : []),
   ];
 

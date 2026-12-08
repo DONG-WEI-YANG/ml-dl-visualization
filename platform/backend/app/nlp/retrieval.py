@@ -20,7 +20,7 @@ def _get_sentence_model():
     if _sentence_model is None:
         try:
             from sentence_transformers import SentenceTransformer
-            _sentence_model = SentenceTransformer("paraphrase-multilingual-MiniLM-L6-v2")
+            _sentence_model = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
         except Exception:
             _sentence_model = False
     return _sentence_model if _sentence_model is not False else None
