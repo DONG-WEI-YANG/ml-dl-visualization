@@ -87,27 +87,66 @@ def test_only_students_submit_and_only_staff_read_summary():
     assert client.get("/api/survey/summary").status_code == 401
 
 
+def _assign(teacher_id: int, student_id: int):
+    with db_connection() as conn:
+        conn.execute("INSERT OR IGNORE INTO teacher_students (teacher_id, student_id) VALUES (?, ?)",
+                     (teacher_id, student_id))
+
+
+def _class_answers(semester, klass, scores, prefix):
+    ids = []
+    for i, score in enumerate(scores):
+        uid, h = _user(f"{prefix}_{i}", "student", semester=semester, class_name=klass)
+        ids.append(uid)
+        assert client.post("/api/survey", json={"phase": "final", **_full_answers(score)}, headers=h).status_code == 200
+    return ids
+
+
 def test_summary_reports_means_distribution_and_response_rate():
     semester, klass = "115-8", "統計班"
-    scores = [5, 3]
-    for i, score in enumerate(scores):
-        _, h = _user(f"survey_stat_{i}", "student", semester=semester, class_name=klass)
-        assert client.post("/api/survey", json={"phase": "final", **_full_answers(score)}, headers=h).status_code == 200
+    _class_answers(semester, klass, [5, 5, 3, 3, 4], "survey_stat")
     _user("survey_stat_absent", "student", semester=semester, class_name=klass)  # enrolled, no answer
-    _, teacher = _user("survey_stat_teacher", "teacher")
+    _, admin = _user("survey_stat_admin", "admin")
 
     data = client.get(
         "/api/survey/summary",
         params={"semester": semester, "class_name": klass, "phase": "final"},
-        headers=teacher,
+        headers=admin,
     ).json()
 
     cc1 = next(it for it in data["items"] if it["id"] == "CC-1")
-    assert data["respondents"] == 2 and data["enrolled"] == 3
-    assert data["response_rate"] == round(2 / 3, 4)
-    assert cc1["mean"] == 4.0 and cc1["distribution"] == [0, 0, 1, 0, 1]
+    assert data["respondents"] == 5 and data["enrolled"] == 6 and not data["suppressed"]
+    assert data["response_rate"] == round(5 / 6, 4)
+    assert cc1["mean"] == 4.0 and cc1["distribution"] == [0, 0, 2, 1, 2]
     oq1 = next(it for it in data["items"] if it["id"] == "OQ-1")
-    assert oq1["n"] == 2
+    assert oq1["n"] == 5
+
+
+def test_small_groups_are_suppressed_to_protect_anonymity():
+    semester, klass = "115-7", "小班"
+    _class_answers(semester, klass, [5, 1], "survey_small")
+    _, admin = _user("survey_small_admin", "admin")
+
+    data = client.get("/api/survey/summary", params={"semester": semester, "class_name": klass},
+                      headers=admin).json()
+
+    assert data["respondents"] == 2 and data["suppressed"] is True
+    assert data["items"] == [] and data["sections"] == []
+
+
+def test_teacher_only_sees_groups_of_assigned_students():
+    mine = _class_answers("115-6", "甲班", [4] * 5, "survey_mine")
+    _class_answers("115-6", "乙班", [1] * 5, "survey_other")
+    teacher_id, teacher = _user("survey_scoped_teacher", "teacher")
+    _assign(teacher_id, mine[0])
+
+    own = client.get("/api/survey/summary", params={"semester": "115-6"}, headers=teacher).json()
+    other = client.get("/api/survey/summary", params={"semester": "115-6", "class_name": "乙班"},
+                       headers=teacher).json()
+
+    assert own["respondents"] == 5 and own["enrolled"] == 1
+    assert next(it for it in own["items"] if it["id"] == "CC-1")["mean"] == 4.0
+    assert other["respondents"] == 0
 
 
 # --- curriculum access --------------------------------------------------------
@@ -123,6 +162,12 @@ def test_teacher_guide_requires_staff_but_rubric_is_public():
 
     assert guide.status_code == 200 and guide.text.startswith("<!DOCTYPE html>")
     assert rubric.status_code == 200 and "<table" in rubric.text
+
+
+def test_asset_route_serves_only_figures():
+    # The asset route must not become a side door to the staff-only teacher guide.
+    assert client.get("/api/curriculum/week/4/assets/teacher-guide.md").status_code == 404
+    assert client.get("/api/curriculum/week/4/assets/lecture.md").status_code == 404
 
 
 def test_assessment_toolkit_is_listed_and_downloadable_for_staff():

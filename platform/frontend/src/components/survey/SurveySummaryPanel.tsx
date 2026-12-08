@@ -14,6 +14,8 @@ interface Summary {
   respondents: number;
   enrolled: number;
   response_rate: number | null;
+  min_group_size: number;
+  suppressed: boolean;
   sections: { section: string; label: string; mean: number | null }[];
   items: ItemStat[];
 }
@@ -96,6 +98,8 @@ export default function SurveySummaryPanel({ token, semester, className }: Props
           </p>
           {data.respondents === 0 ? (
             <p className="text-sm text-gray-400">尚無填答資料。學生可從側邊欄「滿意度問卷」填寫。</p>
+          ) : data.suppressed ? (
+            <p className="text-sm text-amber-700">為保護匿名性，填答未滿 {data.min_group_size} 人時不顯示各題統計與開放題內容。</p>
           ) : (
             <>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

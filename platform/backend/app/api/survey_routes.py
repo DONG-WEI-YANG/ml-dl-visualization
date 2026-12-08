@@ -27,6 +27,8 @@ SURVEY_FILE = "satisfaction-survey.md"
 PHASES = {"midterm": "期中（第 9 週後）", "final": "期末（第 18 週後）"}
 SECTION_LABELS = {"CC": "課程內容", "PX": "平台使用體驗", "AI": "AI 助教", "OQ": "開放性問題"}
 OPEN_MAX_CHARS = 1000
+# Below this many respondents, item statistics and open answers are withheld.
+MIN_GROUP_SIZE = 5
 _ITEM_RE = re.compile(r"^### ((CC|PX|AI|OQ)-\d+)\.\s*(.+)$")
 
 
@@ -130,33 +132,59 @@ def survey_summary(
     semester: str | None = Query(None),
     class_name: str | None = Query(None),
     phase: Literal["midterm", "final"] | None = Query(None),
-    _staff: dict = Depends(require_teacher_or_admin),
+    staff: dict = Depends(require_teacher_or_admin),
 ):
     items = load_items()
     where, params = [], []
     for col, val in (("semester", semester), ("class_name", class_name), ("phase", phase)):
         if val:
-            where.append(f"{col} = ?")
+            where.append(f"r.{col} = ?")
             params.append(val)
+    e_where, e_params = ["u.deleted_at IS NULL"], []
+    if semester:
+        e_where.append("e.semester = ?"); e_params.append(semester)
+    if class_name:
+        e_where.append("e.class_name = ?"); e_params.append(class_name)
+    if staff["role"] == "teacher":
+        # Same scope as analytics: teachers only see the semester/class groups of
+        # students assigned to them. Responses carry no user id, so scope by group.
+        where.append(
+            "EXISTS (SELECT 1 FROM teacher_students ts JOIN enrollments e "
+            "ON e.student_id = ts.student_id WHERE ts.teacher_id = ? "
+            "AND e.semester = r.semester AND e.class_name = r.class_name)"
+        )
+        params.append(staff["id"])
+        e_where.append(
+            "EXISTS (SELECT 1 FROM teacher_students ts WHERE ts.student_id = e.student_id AND ts.teacher_id = ?)"
+        )
+        e_params.append(staff["id"])
     clause = f"WHERE {' AND '.join(where)}" if where else ""
     with db_connection() as conn:
         rows = conn.execute(
-            f"SELECT answers FROM survey_responses {clause} ORDER BY RANDOM()", params
+            f"SELECT r.answers FROM survey_responses r {clause} ORDER BY RANDOM()", params
         ).fetchall()
-        # Response-rate denominator: enrolled students for the same filter.
-        e_where, e_params = [], []
-        if semester:
-            e_where.append("e.semester = ?"); e_params.append(semester)
-        if class_name:
-            e_where.append("e.class_name = ?"); e_params.append(class_name)
-        e_clause = f"AND {' AND '.join(e_where)}" if e_where else ""
+        # Response-rate denominator: enrolled students for the same filter and scope.
         enrolled = conn.execute(
             "SELECT COUNT(DISTINCT e.student_id) FROM enrollments e JOIN users u ON u.id = e.student_id "
-            f"WHERE u.deleted_at IS NULL {e_clause}", e_params,
+            f"WHERE {' AND '.join(e_where)}", e_params,
         ).fetchone()[0]
 
+    n = len(rows)
+    result = {
+        "respondents": n,
+        "enrolled": enrolled,
+        "response_rate": round(n / enrolled, 4) if enrolled and phase else None,
+        "min_group_size": MIN_GROUP_SIZE,
+        "suppressed": n < MIN_GROUP_SIZE,
+        "sections": [],
+        "items": [],
+    }
+    if result["suppressed"]:
+        # Too few answers to stay anonymous: a teacher could match scores or
+        # open-text wording to individual students.
+        return result
+
     answers = [json.loads(r["answers"]) for r in rows]
-    n = len(answers)
     stats = []
     for it in items:
         if it["type"] == "likert":
@@ -172,16 +200,10 @@ def survey_summary(
             texts = [a["open"][it["id"]] for a in answers if a.get("open", {}).get(it["id"])]
             stats.append({**it, "n": len(texts), "responses": texts})
 
-    sections = []
     for key, label in SECTION_LABELS.items():
         means = [s["mean"] for s in stats if s["section"] == key and s.get("mean") is not None]
         if key != "OQ":
-            sections.append({"section": key, "label": label,
-                             "mean": round(mean(means), 2) if means else None})
-    return {
-        "respondents": n,
-        "enrolled": enrolled,
-        "response_rate": round(n / enrolled, 4) if enrolled and phase else None,
-        "sections": sections,
-        "items": stats,
-    }
+            result["sections"].append({"section": key, "label": label,
+                                       "mean": round(mean(means), 2) if means else None})
+    result["items"] = stats
+    return result

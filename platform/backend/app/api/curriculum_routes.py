@@ -271,6 +271,10 @@ async def get_curriculum_asset(week_id: int, subpath: str):
         raise HTTPException(400, "Invalid asset path")
     if not asset_path.is_relative_to(week_dir):
         raise HTTPException(400, "Invalid asset path")
+    # Only figures are assets. Without this, week files (including the staff-only
+    # teacher guide) could be fetched here, bypassing the download route's checks.
+    if asset_path.suffix.lower() not in _IMG_MIME:
+        raise HTTPException(404, "Asset not found")
     if not asset_path.is_file():
         raise HTTPException(404, "Asset not found")
     return FileResponse(asset_path)
