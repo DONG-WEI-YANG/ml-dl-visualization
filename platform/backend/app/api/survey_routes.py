@@ -161,7 +161,8 @@ def survey_summary(
     clause = f"WHERE {' AND '.join(where)}" if where else ""
     with db_connection() as conn:
         rows = conn.execute(
-            f"SELECT r.answers FROM survey_responses r {clause} ORDER BY RANDOM()", params
+            f"SELECT r.semester, r.class_name, r.phase, r.answers FROM survey_responses r {clause} "
+            "ORDER BY RANDOM()", params
         ).fetchall()
         # Response-rate denominator: enrolled students for the same filter and scope.
         enrolled = conn.execute(
@@ -169,22 +170,31 @@ def survey_summary(
             f"WHERE {' AND '.join(e_where)}", e_params,
         ).fetchone()[0]
 
-    n = len(rows)
+    # Anonymity threshold per (semester, class, phase) group. Within a group each
+    # student answers at most once, so rows are distinct people. Groups below the
+    # threshold are left out of every aggregate: otherwise comparing two filters
+    # (whole semester vs. one class) would expose a small class by subtraction.
+    groups: dict[tuple[str, str, str], list] = {}
+    for r in rows:
+        groups.setdefault((r["semester"], r["class_name"], r["phase"]), []).append(r)
+    kept = [r for g in groups.values() if len(g) >= MIN_GROUP_SIZE for r in g]
+    withheld = sum(1 for g in groups.values() if len(g) < MIN_GROUP_SIZE)
+    n = len(kept)
     result = {
         "respondents": n,
         "enrolled": enrolled,
-        "response_rate": round(n / enrolled, 4) if enrolled and phase else None,
+        # A rate would reveal how many answered in withheld groups, so omit it then.
+        "response_rate": round(n / enrolled, 4) if enrolled and phase and not withheld else None,
         "min_group_size": MIN_GROUP_SIZE,
-        "suppressed": n < MIN_GROUP_SIZE,
+        "withheld_groups": withheld,
+        "suppressed": n == 0 and withheld > 0,
         "sections": [],
         "items": [],
     }
-    if result["suppressed"]:
-        # Too few answers to stay anonymous: a teacher could match scores or
-        # open-text wording to individual students.
+    if n == 0:
         return result
 
-    answers = [json.loads(r["answers"]) for r in rows]
+    answers = [json.loads(r["answers"]) for r in kept]
     stats = []
     for it in items:
         if it["type"] == "likert":

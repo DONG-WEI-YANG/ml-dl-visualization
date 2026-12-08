@@ -16,6 +16,7 @@ interface Summary {
   response_rate: number | null;
   min_group_size: number;
   suppressed: boolean;
+  withheld_groups: number;
   sections: { section: string; label: string; mean: number | null }[];
   items: ItemStat[];
 }
@@ -92,14 +93,17 @@ export default function SurveySummaryPanel({ token, semester, className }: Props
       {data && (
         <>
           <p className="text-sm text-gray-600">
-            填答 {data.respondents} 人
+            納入統計 {data.respondents} 人
             {data.response_rate != null && `／應填 ${data.enrolled} 人，填答率 ${(data.response_rate * 100).toFixed(1)}%`}
-            {data.response_rate == null && "（選擇階段後顯示填答率）"}
+            {data.response_rate == null && data.withheld_groups === 0 && "（選擇階段後顯示填答率）"}
           </p>
-          {data.respondents === 0 ? (
+          {data.withheld_groups > 0 && (
+            <p className="text-sm text-amber-700">
+              為保護匿名性，填答未滿 {data.min_group_size} 人的班級／階段（{data.withheld_groups} 組）不納入統計。
+            </p>
+          )}
+          {data.suppressed ? null : data.respondents === 0 ? (
             <p className="text-sm text-gray-400">尚無填答資料。學生可從側邊欄「滿意度問卷」填寫。</p>
-          ) : data.suppressed ? (
-            <p className="text-sm text-amber-700">為保護匿名性，填答未滿 {data.min_group_size} 人時不顯示各題統計與開放題內容。</p>
           ) : (
             <>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

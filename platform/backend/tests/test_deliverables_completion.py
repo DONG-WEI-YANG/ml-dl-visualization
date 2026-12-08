@@ -130,8 +130,44 @@ def test_small_groups_are_suppressed_to_protect_anonymity():
     data = client.get("/api/survey/summary", params={"semester": semester, "class_name": klass},
                       headers=admin).json()
 
-    assert data["respondents"] == 2 and data["suppressed"] is True
+    assert data["respondents"] == 0 and data["suppressed"] is True  # exact count not revealed
     assert data["items"] == [] and data["sections"] == []
+
+
+def test_small_class_cannot_be_recovered_by_subtracting_filters():
+    semester = "115-5"
+    _class_answers(semester, "大班", [4] * 5, "survey_big")
+    _class_answers(semester, "獨班", [1], "survey_lone")
+    _, admin = _user("survey_diff_admin", "admin")
+
+    whole = client.get("/api/survey/summary", params={"semester": semester, "phase": "final"},
+                       headers=admin).json()
+    big = client.get("/api/survey/summary", params={"semester": semester, "class_name": "大班", "phase": "final"},
+                     headers=admin).json()
+
+    # The lone answer never enters any aggregate, so whole == big.
+    assert whole["respondents"] == big["respondents"] == 5
+    assert whole["withheld_groups"] == 1 and whole["response_rate"] is None
+    assert whole["sections"] == big["sections"]
+    oq1 = next(it for it in whole["items"] if it["id"] == "OQ-1")
+    assert len(oq1["responses"]) == 5
+
+
+def test_same_students_in_two_phases_do_not_pass_the_threshold():
+    semester, klass = "115-4", "雙階段班"
+    hs = []
+    for i in range(3):
+        _, h = _user(f"survey_twice_{i}", "student", semester=semester, class_name=klass)
+        hs.append(h)
+    for h in hs:
+        for phase in ("midterm", "final"):
+            assert client.post("/api/survey", json={"phase": phase, **_full_answers(3)}, headers=h).status_code == 200
+    _, admin = _user("survey_twice_admin", "admin")
+
+    data = client.get("/api/survey/summary", params={"semester": semester, "class_name": klass},
+                      headers=admin).json()
+
+    assert data["suppressed"] is True and data["items"] == []  # 6 rows, but only 3 people
 
 
 def test_teacher_only_sees_groups_of_assigned_students():
