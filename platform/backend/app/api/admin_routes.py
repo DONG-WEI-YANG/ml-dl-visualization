@@ -1,6 +1,8 @@
+import logging
 import secrets
 import sqlite3
 
+import anyio
 from fastapi import APIRouter, HTTPException, Depends, Query, Request
 from pydantic import BaseModel, Field
 from app.auth.models import UserOut, UserUpdate, UserCreate, ImportRow, ImportRequest, BulkUserAction
@@ -11,8 +13,10 @@ from app.llm.factory import list_available_providers
 from app.nlp.trainer import train_models
 from app.audit import log_audit
 from app.net import client_ip
+from app.config import settings
 
-router = APIRouter(prefix="/api/admin", tags=["Admin"])
+logger = logging.getLogger(__name__)
+router =APIRouter(prefix="/api/admin", tags=["Admin"])
 
 
 def _user_out(row) -> UserOut:
@@ -346,6 +350,37 @@ async def bulk_user_action(req: BulkUserAction, request: Request, admin: dict = 
     log_audit(f"user.bulk_{req.action}", actor=admin, target_type="user",
               detail={"ids": [r["id"] for r in rows]}, ip=client_ip(request))
     return {"updated": len(rows), "passwords": passwords}
+
+
+@router.get("/backups")
+async def list_backups(admin: dict = Depends(require_admin)):
+    """Snapshot metadata only. Files are not downloadable through the API:
+    they hold password hashes and student records, and the bucket owner can
+    already reach them in the Hugging Face UI."""
+    from app import backup
+    snaps = await anyio.to_thread.run_sync(backup.list_snapshots)
+    return {
+        "auto_enabled": backup.auto_backup_enabled(),
+        "directory": str(backup.backup_dir()),
+        "retention": {"daily": settings.backup_keep_daily, "weekly": settings.backup_keep_weekly,
+                      "manual": settings.backup_keep_manual},
+        "snapshots": [s.as_dict() for s in snaps],
+    }
+
+
+@router.post("/backups", status_code=201)
+async def create_backup(request: Request, admin: dict = Depends(require_admin)):
+    from app import backup
+    try:
+        snap = await anyio.to_thread.run_sync(backup.take_snapshot, "manual")
+    except FileExistsError:
+        raise HTTPException(status_code=409, detail="同一秒內已建立過備份，請稍後再試")
+    except Exception:
+        logger.exception("Manual database snapshot failed")
+        raise HTTPException(status_code=500, detail="備份失敗，請查看伺服器紀錄")
+    log_audit("system.backup", actor=admin, target_type="database", target_id=snap.path.name,
+              detail={"size_bytes": snap.path.stat().st_size}, ip=client_ip(request))
+    return snap.as_dict()
 
 
 @router.post("/semesters/{semester}/archive")

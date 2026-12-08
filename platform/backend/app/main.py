@@ -146,9 +146,12 @@ async def lifespan(app: FastAPI):
     # Start daily web enrichment background task
     from app.rag.web_enricher import start_daily_enrichment
     start_daily_enrichment()
+    from app.backup import start_scheduler, stop_scheduler
+    start_scheduler()
     logger.info("ML/DL Visualization Platform started (CORS origins: %s)", cors_origins)
     logger.info("Core startup completed in %.0fms", (time.monotonic() - core_started) * 1000)
     yield
+    stop_scheduler()
     rag_task.cancel()
     try:
         await rag_task

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { API_BASE } from "../lib/api";
+import BackupPanel from "../components/admin/BackupPanel";
 
 interface ProviderInfo {
   id: string;
@@ -401,6 +402,8 @@ export default function AdminSettings() {
           {trainMsg && <span className="text-sm text-gray-600">{trainMsg}</span>}
         </div>
       </div>
+
+      <BackupPanel token={token} />
     </div>
   );
 }

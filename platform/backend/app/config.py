@@ -21,7 +21,14 @@ class Settings(BaseSettings):
     # One-shot recovery: when set (>=12 chars), the `admin` password is reset
     # to this value once per distinct value. Remove the secret after logging in.
     admin_reset_password: str = ""
-    cors_origins: str = "http://localhost:5173,https://dong-wei-yang.github.io,https://kevin19830331-ml-dl-viz-api.hf.space"
+    # Scheduled SQLite snapshots. Empty backup_dir = "<database dir>/backups",
+    # which on HF is inside the mounted private bucket. Auto-runs only in production.
+    backup_dir: str = ""
+    backup_enabled: bool | None = None
+    backup_keep_daily: int = Field(default=14, ge=1, le=365)
+    backup_keep_weekly: int = Field(default=8, ge=0, le=104)
+    backup_keep_manual: int = Field(default=10, ge=1, le=100)
+    cors_origins: str ="http://localhost:5173,https://dong-wei-yang.github.io,https://kevin19830331-ml-dl-viz-api.hf.space"
 
     model_config = {"env_file": ".env"}
 
