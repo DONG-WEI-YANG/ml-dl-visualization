@@ -85,6 +85,38 @@ def test_approve_only_pending_accounts():
     assert resp.status_code == 400
 
 
+def test_approve_all_approves_only_listed_pending_ids():
+    listed = [_signup(f"s902{i}").json()["id"] for i in range(3)]
+    late = _signup("s9029").json()["id"]  # arrived after the admin loaded the list
+    rejected = _signup("s9028").json()["id"]
+    client.post(f"/api/admin/users/{rejected}/reject", headers=_admin())
+
+    resp = client.post("/api/admin/users/approve-pending", headers=_admin(),
+                       json={"ids": [*listed, rejected, 1]})  # 1 = admin, already approved
+    assert resp.status_code == 200
+    assert resp.json() == {"approved": 3, "skipped": 2}
+
+    for i in range(3):
+        login = client.post("/api/auth/login", json={"username": f"s902{i}", "password": "studentpass1"})
+        assert login.status_code == 200
+    pending_ids = {u["id"] for u in client.get("/api/admin/users?status=pending", headers=_admin()).json()}
+    assert late in pending_ids
+    assert rejected not in pending_ids
+
+    conn = db_module.get_db()
+    audited = conn.execute(
+        "SELECT COUNT(*) FROM audit_logs WHERE action = 'user.signup_approve' AND detail LIKE '%approve_all%'"
+    ).fetchone()[0]
+    conn.close()
+    assert audited >= 3
+
+
+def test_approve_all_requires_admin_and_ids():
+    uid = _signup("s9030").json()["id"]
+    assert client.post("/api/admin/users/approve-pending", json={"ids": [uid]}).status_code in (401, 403)
+    assert client.post("/api/admin/users/approve-pending", headers=_admin(), json={"ids": []}).status_code == 422
+
+
 # ── Search ──
 
 def test_user_search_matches_username_name_email_class():

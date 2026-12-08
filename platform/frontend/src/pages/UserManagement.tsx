@@ -211,6 +211,18 @@ export default function UserManagement() {
     }
   };
 
+  const handleApproveAll = async () => {
+    if (!confirm(`確定核准全部 ${pending.length} 筆帳號申請？`)) return;
+    try {
+      // Send the ids on screen, so a sign-up that arrived after loading is not approved unseen.
+      const res = await authFetch("/api/admin/users/approve-pending", "POST", { ids: pending.map((u) => u.id) });
+      flash(`已核准 ${res.approved} 筆申請${res.skipped ? `（${res.skipped} 筆已非待審核，略過）` : ""}`);
+      fetchUsers();
+    } catch (err: unknown) {
+      flash((err as Error).message || "批次核准失敗", "err");
+    }
+  };
+
   const selectable = (u: User) => u.id !== me?.id && (u.approval_status ?? "approved") === "approved";
   const visibleSelectable = users.filter(selectable);
   const allSelected = visibleSelectable.length > 0 && visibleSelectable.every((u) => selected.has(u.id));
@@ -331,7 +343,15 @@ export default function UserManagement() {
       {/* Pending sign-up requests */}
       {pending.length > 0 && (
         <section className="border border-amber-200 bg-amber-50 rounded-xl p-4 space-y-2" aria-label="待審核申請">
-          <h2 className="text-sm font-semibold text-amber-800">待審核的帳號申請（{pending.length}）</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-amber-800">待審核的帳號申請（{pending.length}）</h2>
+            {pending.length > 1 && (
+              <button onClick={handleApproveAll}
+                className="px-3 py-1 text-xs bg-green-700 text-white rounded-lg hover:bg-green-800">
+                全部核准（{pending.length}）
+              </button>
+            )}
+          </div>
           <ul className="divide-y divide-amber-100">
             {pending.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-2">

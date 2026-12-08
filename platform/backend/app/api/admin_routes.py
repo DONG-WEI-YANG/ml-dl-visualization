@@ -2,6 +2,7 @@ import secrets
 import sqlite3
 
 from fastapi import APIRouter, HTTPException, Depends, Query, Request
+from pydantic import BaseModel, Field
 from app.auth.models import UserOut, UserUpdate, UserCreate, ImportRow, ImportRequest, BulkUserAction
 from app.auth.utils import hash_password
 from app.auth.dependencies import require_admin, require_teacher_or_admin
@@ -263,6 +264,44 @@ def _set_approval(user_id: int, approve: bool, request: Request, admin: dict) ->
 @router.post("/users/{user_id}/approve", response_model=UserOut)
 async def approve_signup(user_id: int, request: Request, admin: dict = Depends(require_admin)):
     return _set_approval(user_id, True, request, admin)
+
+
+class ApprovePendingRequest(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=1000)
+
+
+@router.post("/users/approve-pending")
+async def approve_pending_signups(req: ApprovePendingRequest, request: Request,
+                                  admin: dict = Depends(require_admin)):
+    """Approve the listed sign-ups in one call.
+
+    Takes explicit ids (the list the admin was looking at) rather than "every
+    pending row", so a sign-up that arrives after the page loaded is never
+    approved unseen. Ids that are no longer pending are skipped, and each
+    approval gets its own audit entry, same as approving one by one.
+    """
+    ids = sorted(set(req.ids))
+    conn = get_db()
+    placeholders = ",".join("?" * len(ids))
+    rows = conn.execute(
+        f"SELECT id, username FROM users WHERE id IN ({placeholders}) "
+        "AND deleted_at IS NULL AND approval_status = 'pending'",
+        ids,
+    ).fetchall()
+    for row in rows:
+        conn.execute(
+            "UPDATE users SET approval_status = 'approved', is_active = 1, "
+            "session_version = session_version + 1, updated_at = datetime('now') WHERE id = ?",
+            (row["id"],),
+        )
+        sync_enrollment(conn, row["id"])
+    conn.commit()
+    conn.close()
+    ip = client_ip(request)
+    for row in rows:
+        log_audit("user.signup_approve", actor=admin, target_type="user",
+                  target_id=row["id"], detail={"username": row["username"], "via": "approve_all"}, ip=ip)
+    return {"approved": len(rows), "skipped": len(ids) - len(rows)}
 
 
 @router.post("/users/{user_id}/reject", response_model=UserOut)

@@ -94,6 +94,24 @@ describe("account management", () => {
     );
   });
 
+  it("approves all listed pending sign-ups in one call", async () => {
+    window.history.replaceState({}, "", "/admin/users");
+    localStorage.setItem("auth_token", "t");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const fetcher = adminFetcher({
+      "status=pending": () => [7, 8].map((id) => student(id, `s_p${id}`, { approval_status: "pending", is_active: false })),
+      "/users/approve-pending": () => ({ approved: 2, skipped: 0 }),
+    });
+    vi.stubGlobal("fetch", fetcher);
+    render(<App />);
+    const panel = await screen.findByRole("region", { name: "待審核申請" });
+    fireEvent.click(within(panel).getByRole("button", { name: "全部核准（2）" }));
+    expect(await screen.findByText("已核准 2 筆申請")).toBeInTheDocument();
+    const call = fetcher.mock.calls.find(([u]) => String(u).endsWith("/api/admin/users/approve-pending"));
+    expect(call?.[1]?.method).toBe("POST");
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ ids: [7, 8] });
+  });
+
   it("debounces the search box into a q= query", async () => {
     window.history.replaceState({}, "", "/admin/users");
     localStorage.setItem("auth_token", "t");
