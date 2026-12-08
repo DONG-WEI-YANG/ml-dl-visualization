@@ -8,6 +8,7 @@ from app.models.linear import run_gradient_descent, compute_loss_landscape
 from app.models.classification import train_and_get_decision_boundary, get_roc_pr_curves
 from app.models.tree import train_tree_model
 from app.models.neural import get_activation_functions
+from app.models.explain import MAX_SHAP_FEATURES, compute_shap_values, hyperparameter_grid
 
 router = APIRouter(prefix="/api/models", tags=["Models"])
 
@@ -156,6 +157,35 @@ class TreeModelRequest(DatasetRequest):
 async def tree_model(req: TreeModelRequest):
     return await _compute(train_tree_model, req.X, req.y, req.model_type, req.max_depth,
                           req.n_estimators, req.feature_names)
+
+
+class ShapRequest(TreeModelRequest):
+    model_type: Literal["decision_tree", "random_forest", "gradient_boosting"] = "random_forest"
+    n_estimators: int = Field(default=50, ge=1, le=100)
+    target_class: int | None = Field(default=None, ge=0, le=19)
+
+    @model_validator(mode="after")
+    def validate_width(self):
+        if len(self.X[0]) > MAX_SHAP_FEATURES:
+            raise ValueError(f"SHAP demo supports at most {MAX_SHAP_FEATURES} features")
+        return self
+
+
+@router.post("/shap")
+async def shap_values(req: ShapRequest):
+    return await _compute(compute_shap_values, req.X, req.y, req.model_type, req.max_depth,
+                          req.n_estimators, req.feature_names, req.target_class)
+
+
+class HyperparamGridRequest(BaseModel):
+    dataset: Literal["moons", "circles"] = "moons"
+    noise: Annotated[float, Field(ge=0, le=0.5, allow_inf_nan=False)] = 0.25
+    n_samples: int = Field(default=200, ge=60, le=400)
+
+
+@router.post("/hyperparam-grid")
+async def hyperparam_grid(req: HyperparamGridRequest):
+    return await _compute(hyperparameter_grid, req.dataset, req.noise, req.n_samples)
 
 
 @router.get("/activation-functions")

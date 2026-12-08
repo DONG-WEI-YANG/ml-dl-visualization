@@ -18,7 +18,7 @@ const weekComponents: Record<number, React.LazyExoticComponent<React.ComponentTy
   7: lazy(() => import("../components/viz/TreeGrowthViz")),
   8: lazy(() => import("../components/viz/FeatureImportanceViz")),
   9: lazy(() => import("../components/viz/PipelineFlowViz")),
-  10: lazy(() => import("../components/viz/LearningCurveViz")),
+  10: lazy(() => import("../components/viz/Week10Compound")),
   11: lazy(() => import("../components/viz/Week11Compound")),
   12: lazy(() => import("../components/viz/CNNLayerViz")),
   13: lazy(() => import("../components/viz/AttentionViz")),
