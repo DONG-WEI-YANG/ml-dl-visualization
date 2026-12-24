@@ -1,7 +1,7 @@
 """The local tutor: curated terms, honest "not covered", and the small model with fallback."""
 import json
 import re
-import sqlite3
+import time
 from pathlib import Path
 
 import httpx
@@ -187,6 +187,26 @@ def test_invented_figures_and_contradictory_endings_are_dropped():
     assert not slm._unusable("1. 準確率為 85%，學習率 0.01。", True, known)
     assert slm._unusable("教材沒有提到這部分。", True, known)
     assert not slm._unusable("教材沒有提到這部分。", False, known)
+
+
+@pytest.mark.parametrize("text", [
+    "請問 " * 50_000, "請" * 100_000 + "x", " " * 100_000 + "x", "什麼是" + "a " * 50_000, "LoRA " * 50_000,
+    "a 是什麼" * 30_000,
+], ids=["lead-spaces", "lead-repeat", "spaces", "prefix", "terms", "suffix"])
+def test_matching_cost_is_bounded_for_huge_input(text):
+    started = time.perf_counter()
+    asked_term(text)
+    find_terms(text)
+    assert time.perf_counter() - started < 1
+
+
+@pytest.mark.asyncio
+async def test_queue_limit_is_enforced_when_the_answer_starts(monkeypatch):
+    monkeypatch.setattr(slm, "_waiting", slm.MAX_WAITING + 1)
+    with pytest.raises(slm.Busy):
+        async for _ in slm.answer("為什麼？", "教材"):
+            pass
+    assert slm._waiting == slm.MAX_WAITING + 1
 
 
 def test_slm_is_disabled_by_default():

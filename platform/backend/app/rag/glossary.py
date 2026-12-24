@@ -9,6 +9,9 @@ from functools import lru_cache
 from .chunker import CURRICULUM_DIR
 
 GLOSSARY_FILE = "genai-terms.md"
+# Student input is unbounded; matching cost must not be.
+MAX_MATCH_CHARS = 500
+MAX_CLAUSE_CHARS = 100
 
 
 @dataclass(frozen=True)
@@ -58,6 +61,7 @@ def load_glossary() -> tuple[GlossaryEntry, ...]:
 
 def find_terms(text: str, week: int | None = None) -> list[GlossaryEntry]:
     """Entries mentioned in text. The longest match wins where terms overlap."""
+    text = text[:MAX_MATCH_CHARS]
     hits = [
         (m.start(), m.end(), entry)
         for entry in load_glossary() for pattern in entry.patterns for m in pattern.finditer(text)
@@ -76,18 +80,22 @@ def first_clause(question: str) -> str:
     return re.split(r"[？?。！!\n]", question.strip(), maxsplit=1)[0].strip()
 
 
-_LEAD = r"(?:(?:請問|想問|想請問|老師|助教|你好|您好|可以|能不能|請|幫我)[\s,，、：:]*)*"
+_LEAD = re.compile(r"(?:請問|想問|想請問|老師|助教|你好|您好|可以|能不能|請|幫我|[ ,，、：:])+")
 _ASK_PREFIX = re.compile(
-    rf"^{_LEAD}(?:什麼是|甚麼是|什麼叫做?|何謂|啥是|解釋(?:一下)?|介紹(?:一下)?|說明(?:一下)?|what(?:'s| is| are)\s|define\s)\s*(.+)$",
+    r"^(?:什麼是|甚麼是|什麼叫做?|何謂|啥是|解釋(?:一下)?|介紹(?:一下)?|說明(?:一下)?|what(?:'s| is| are)\s|define\s)(.+)$",
     re.IGNORECASE)
 _ASK_SUFFIX = re.compile(
-    rf"^{_LEAD}(.+?)\s*(?:到底|究竟)?(?:是什麼|是甚麼|是啥|指的是什麼|是指什麼|代表什麼|什麼意思|的定義|的意思)(?:意思|東西|概念)?.{{0,3}}$")
+    r"^(.+?)(?:到底|究竟)?(?:是什麼|是甚麼|是啥|指的是什麼|是指什麼|代表什麼|什麼意思|的定義|的意思)(?:意思|東西|概念)?.{0,3}$")
 _NOT_A_TERM = re.compile(r"^(?:這|那|它|他|她|你|我|本週|今天|以上|上面|上述|剛剛|剛才|第|作業|題目|為什麼|如何|怎麼|this|that|it\b)")
 
 
 def asked_term(question: str) -> str | None:
     """Return X for "what is X" questions, or None when no specific term is asked about."""
-    clause = first_clause(question)
+    clause = re.sub(r"\s+", " ", first_clause(question[:MAX_MATCH_CHARS]))
+    if len(clause) > MAX_CLAUSE_CHARS:
+        return None
+    lead = _LEAD.match(clause)
+    clause = clause[lead.end():] if lead else clause
     m = _ASK_PREFIX.match(clause) or _ASK_SUFFIX.match(clause)
     if not m:
         return None

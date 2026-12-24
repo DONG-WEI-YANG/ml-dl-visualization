@@ -103,6 +103,10 @@ async def supervise_server() -> None:
         await asyncio.gather(*tasks, return_exceptions=True)
 
 
+class Busy(Exception):
+    """Too many answers are already queued."""
+
+
 async def answer(question: str, context: str) -> AsyncIterator[str]:
     """Stream a grounded answer sentence by sentence. Raises if nothing was produced."""
     global _waiting
@@ -114,6 +118,10 @@ async def answer(question: str, context: str) -> AsyncIterator[str]:
         "temperature": 0.2, "repeat_penalty": 1.1, "max_tokens": MAX_TOKENS, "stream": True, "cache_prompt": True,
         "chat_template_kwargs": {"enable_thinking": False},
     }
+    # Checked again here, with no await before the increment: callers may have
+    # awaited retrieval since available() returned True.
+    if _waiting > MAX_WAITING:
+        raise Busy
     known = f"{question} {context}"
     _waiting += 1
     try:

@@ -201,7 +201,7 @@ def content_words(question: str) -> list[str]:
     """Meaningful words of a question, without question words and filler."""
     import jieba
     return list(dict.fromkeys(
-        w for w in (t.strip().lower() for t in jieba.cut(question))
+        w for w in (t.strip().lower() for t in jieba.cut(question[:500]))
         if len(w) > 1 and re.search(r"[a-z\u4e00-\u9fff]", w) and w not in _FILLER))
 
 
