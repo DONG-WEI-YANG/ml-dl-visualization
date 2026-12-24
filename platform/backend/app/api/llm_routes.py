@@ -4,6 +4,7 @@ import time
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query, Depends, HTTPException
 from pydantic import BaseModel
 from app.llm.factory import ProviderResolution, resolve_llm_provider
+from app.llm import slm
 from app.llm.tutor import AITutor
 from app.llm.base import LLMMessage
 from app.config import settings
@@ -115,6 +116,7 @@ def _resolution_payload(resolution: ProviderResolution) -> dict:
         "status": resolution.status,
         "reason": resolution.reason,
         "runtime_warnings": list(resolution.runtime_warnings),
+        "slm": slm.status(),
     }
 
 

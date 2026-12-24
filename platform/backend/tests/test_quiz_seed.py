@@ -7,7 +7,7 @@ import pytest
 
 
 def test_bundle_covers_curriculum_with_valid_answers():
-    from app.quiz.seed import GENAI_SOURCE, load_seed, MIN_QUESTIONS_PER_WEEK
+    from app.quiz.seed import load_seed, MIN_QUESTIONS_PER_WEEK
     bundle = load_seed()
     assert bundle['version']
     counts = Counter(q['week'] for q in bundle['questions'])
@@ -15,7 +15,7 @@ def test_bundle_covers_curriculum_with_valid_answers():
     assert min(counts.values()) >= MIN_QUESTIONS_PER_WEEK
     root = Path(__file__).resolve().parents[3]
     for q in bundle['questions']:
-        assert q['source'] == GENAI_SOURCE or (root / q['source']).is_file()
+        assert (root / q['source']).is_file()
 
 
 def test_weeks_9_to_18_have_ten_single_and_five_multiple_choice_questions():

@@ -9,8 +9,6 @@ from app.quiz.answers import encode_answer, validate_answer
 
 SEED_VERSION = '2026-12-24.1'
 MIN_QUESTIONS_PER_WEEK = 3
-# Generative-AI terminology is a supplement; the weekly lectures do not all cover it.
-GENAI_SOURCE = 'supplement/genai-terms'
 SEED_PATH = Path(__file__).with_name('seed_v1.json')
 
 
@@ -42,7 +40,7 @@ def validate_seed(bundle: dict) -> None:
             validate_answer(options, q.get('answer'))
         except ValueError as exc:
             raise ValueError('Invalid quiz answer') from exc
-        if q.get('source') not in (f'curriculum/week-{week:02d}/lecture.md', GENAI_SOURCE):
+        if q.get('source') not in (f'curriculum/week-{week:02d}/{name}' for name in ('lecture.md', 'genai-terms.md')):
             raise ValueError('Invalid curriculum provenance')
         counts[week] += 1
     if set(counts) != set(range(1, 19)) or min(counts.values()) < MIN_QUESTIONS_PER_WEEK:

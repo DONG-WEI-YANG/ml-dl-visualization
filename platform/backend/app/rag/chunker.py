@@ -13,7 +13,7 @@ _CANDIDATES = [
 CURRICULUM_DIR = Path(os.environ["CURRICULUM_DIR"]) if os.environ.get("CURRICULUM_DIR") else next((p for p in _CANDIDATES if p.exists()), _CANDIDATES[0])
 
 # Files worth indexing per week (skip rubric / teacher-guide for student-facing RAG)
-INDEXABLE_FILES = ["lecture.md", "slides.md", "assignment.md"]
+INDEXABLE_FILES = ["lecture.md", "slides.md", "assignment.md", "genai-terms.md"]
 
 
 def split_by_heading(text: str, max_chunk: int = 1000) -> list[str]:
@@ -56,7 +56,7 @@ def load_curriculum_chunks() -> list[dict]:
             if not filepath.exists():
                 continue
             text = filepath.read_text(encoding="utf-8")
-            file_type = filename.replace(".md", "")
+            file_type = "glossary" if filename == "genai-terms.md" else filename.replace(".md", "")
             chunks = split_by_heading(text)
 
             for i, chunk in enumerate(chunks):

@@ -29,11 +29,12 @@ const weekComponents: Record<number, React.LazyExoticComponent<React.ComponentTy
   18: lazy(() => import("../components/viz/ProjectShowcaseViz")),
 };
 
-const MATERIALS = [
+const MATERIALS: { name: string; icon: string; type: string; format: string; fromWeek?: number }[] = [
   { name: "講義", icon: "📄", type: "lecture", format: "PDF/HTML" },
   { name: "投影片", icon: "📊", type: "slides", format: "PDF/HTML" },
   { name: "Notebook", icon: "📓", type: "notebook", format: "ipynb" },
   { name: "作業", icon: "✏️", type: "assignment", format: "PDF/HTML" },
+  { name: "名詞解說", icon: "📖", type: "genai-terms", format: "HTML", fromWeek: 9 },
   { name: "評量規準", icon: "📋", type: "rubric", format: "HTML" },
 ];
 
@@ -124,7 +125,7 @@ export default function WeekPage() {
               本週教材
             </h2>
             <div className="grid grid-cols-2 gap-2">
-              {MATERIALS.map((item) => (
+              {MATERIALS.filter((item) => week >= (item.fromWeek ?? 1)).map((item) => (
                 <a
                   key={item.name}
                   href={`${API_BASE}/api/curriculum/week/${week}/${item.type}`}

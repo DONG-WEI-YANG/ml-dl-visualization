@@ -1,6 +1,6 @@
 {
   "version": "2026-12-24.1",
-  "provenance": "Authored concept checks grounded in the repository weekly lectures; weeks 3–4 also adapt concepts from curriculum/assessment/concept-quiz-template.md. Baseline: three questions per week, not the full assessment template. Weeks 9–18 add 12 generative-AI terminology questions each (source supplement/genai-terms), authored as a supplement rather than drawn from the weekly lectures.",
+  "provenance": "Authored concept checks grounded in the repository weekly lectures; weeks 3–4 also adapt concepts from curriculum/assessment/concept-quiz-template.md. Baseline: three questions per week, not the full assessment template. Weeks 9–18 add 12 generative-AI terminology questions each, covered by curriculum/week-XX/genai-terms.md.",
   "questions": [
     {
       "id": "curriculum-w01-q01",
@@ -393,7 +393,7 @@
       "answer": 0,
       "explanation": "生成式AI從資料學習模式，再產生文字、影像、聲音或程式碼等新內容。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q05",
@@ -408,7 +408,7 @@
       "answer": 1,
       "explanation": "LLM 是大型語言模型（Large Language Model），以大量文字資料訓練而成。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q06",
@@ -423,7 +423,7 @@
       "answer": 3,
       "explanation": "Token 可以是一個字、詞的一部分或標點，模型以 Token 序列作為輸入與輸出。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q07",
@@ -438,7 +438,7 @@
       "answer": 1,
       "explanation": "Tokenizer 將原始文字切成 Token，再轉成整數編號供模型使用。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q08",
@@ -453,7 +453,7 @@
       "answer": 2,
       "explanation": "BPE 從小單位開始，反覆合併高頻相鄰符號對，形成子詞詞彙表。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q09",
@@ -468,7 +468,7 @@
       "answer": 2,
       "explanation": "基礎模型經大規模預訓練，可透過提示或微調用於許多下游任務。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q10",
@@ -483,7 +483,7 @@
       "answer": 3,
       "explanation": "合成資料由程式或生成模型產生，可補充稀少樣本，但仍需檢查品質與隱私風險。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q11",
@@ -502,7 +502,7 @@
       ],
       "explanation": "產生圖片、摘要文字與程式碼都是在生成新內容；量測體溫只是取得數據。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q12",
@@ -520,7 +520,7 @@
       ],
       "explanation": "切分結果取決於各模型的 Tokenizer；單字可能被拆開，標點也會占用 Token。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q13",
@@ -539,7 +539,7 @@
       ],
       "explanation": "去重、品質過濾與個資處理都是常見步驟；把文字改成同一句話會讓資料失去資訊。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q14",
@@ -558,7 +558,7 @@
       ],
       "explanation": "多模態模型能結合文字、影像、語音等不同形式的資訊。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w09-q15",
@@ -576,7 +576,7 @@
       ],
       "explanation": "合成資料可緩解資料不足，但可能承襲偏誤或洩漏訓練資訊，仍應以真實資料驗證。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-09/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q01",
@@ -633,7 +633,7 @@
       "answer": 1,
       "explanation": "溫度升高會讓機率分布變平，較低機率的 Token 更容易被選到，輸出因此更多樣。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q05",
@@ -648,7 +648,7 @@
       "answer": 0,
       "explanation": "Top-k 先保留機率最高的 k 個候選，再依機率抽選下一個 Token。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q06",
@@ -663,7 +663,7 @@
       "answer": 2,
       "explanation": "Top-p 依機率由高到低累加，保留剛好達到 p 的集合，候選數量會隨情況變動。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q07",
@@ -678,7 +678,7 @@
       "answer": 1,
       "explanation": "貪婪解碼每一步都取最高機率的 Token，結果穩定，但不保證整句最佳。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q08",
@@ -693,7 +693,7 @@
       "answer": 3,
       "explanation": "Max Tokens 限制最多能生成多少 Token；設得太小，回答可能在中途被截斷。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q09",
@@ -708,7 +708,7 @@
       "answer": 2,
       "explanation": "停止序列讓模型在產生特定字串時結束生成；它與訓練時的 Early Stopping 不同。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q10",
@@ -723,7 +723,7 @@
       "answer": 0,
       "explanation": "規模法則指出，損失會隨模型規模、資料量與計算量增加而大致可預測地下降。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q11",
@@ -741,7 +741,7 @@
       ],
       "explanation": "降低溫度或 Top-p 會讓抽選集中在高機率 Token，輸出較一致。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q12",
@@ -760,7 +760,7 @@
       ],
       "explanation": "溫度、Top-p 與最大輸出長度在生成時設定；預訓練批次大小屬於訓練階段。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q13",
@@ -778,7 +778,7 @@
       ],
       "explanation": "溫度只在生成時縮放機率分布，不改變權重；低溫輸出仍可能是錯的。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q14",
@@ -796,7 +796,7 @@
       ],
       "explanation": "束搜尋每步保留數條高分序列，計算量較大；分數高也不代表內容符合事實。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w10-q15",
@@ -814,7 +814,7 @@
       ],
       "explanation": "頻率懲罰會降低已多次出現 Token 的分數以減少重複，但過強會影響通順。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-10/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q01",
@@ -871,7 +871,7 @@
       "answer": 1,
       "explanation": "生成器嘗試產生逼真樣本，判別器嘗試分辨真假，兩者在對抗中訓練。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q05",
@@ -886,7 +886,7 @@
       "answer": 1,
       "explanation": "判別器學習區分真實與生成樣本，它的回饋會推動生成器進步。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q06",
@@ -901,7 +901,7 @@
       "answer": 3,
       "explanation": "模式崩潰時，生成器只產生少數幾種能騙過判別器的樣本。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q07",
@@ -916,7 +916,7 @@
       "answer": 0,
       "explanation": "潛在空間是資料的壓縮表示，位置相近的點通常具有相似特徵。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q08",
@@ -931,7 +931,7 @@
       "answer": 2,
       "explanation": "VAE 是 Variational Autoencoder（變分自編碼器），學習潛在分布並由此生成樣本。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q09",
@@ -946,7 +946,7 @@
       "answer": 3,
       "explanation": "Logits 是未正規化的分數，經 Softmax 後才成為總和為 1 的機率分布。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q10",
@@ -961,7 +961,7 @@
       "answer": 2,
       "explanation": "MoE 以路由器為輸入挑選部分專家，讓總參數量大、但每次運算只啟用一部分。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q11",
@@ -980,7 +980,7 @@
       ],
       "explanation": "GAN、VAE 與擴散模型都能產生新樣本；K-means 用於將資料分群。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q12",
@@ -998,7 +998,7 @@
       ],
       "explanation": "自編碼器以重建輸入為目標，先編碼再解碼，不需要人工類別標籤。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q13",
@@ -1016,7 +1016,7 @@
       ],
       "explanation": "參數是由訓練學得的權重與偏差；提示詞是輸入，溫度是生成設定。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q14",
@@ -1034,7 +1034,7 @@
       ],
       "explanation": "生成器由雜訊產生樣本；判別器需比較真實與生成樣本，兩者失衡時訓練容易不穩。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w11-q15",
@@ -1052,7 +1052,7 @@
       ],
       "explanation": "VAE 以重建誤差與 KL 散度訓練，不需判別器，也可用於影像等資料。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-11/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q01",
@@ -1109,7 +1109,7 @@
       "answer": 3,
       "explanation": "擴散模型學習反轉加噪過程，由隨機雜訊逐步去噪得到影像。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q05",
@@ -1124,7 +1124,7 @@
       "answer": 1,
       "explanation": "前向過程逐步加噪直到接近純雜訊；模型學習的是反向的去噪過程。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q06",
@@ -1139,7 +1139,7 @@
       "answer": 2,
       "explanation": "文生圖模型以文字提示為條件產生影像；從影像辨識文字則是 OCR。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q07",
@@ -1154,7 +1154,7 @@
       "answer": 2,
       "explanation": "CLIP 以圖文配對進行對比學習，使相符的影像與文字向量更接近。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q08",
@@ -1169,7 +1169,7 @@
       "answer": 0,
       "explanation": "局部重繪以遮罩指定區域，模型依周圍內容與提示重新填補。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q09",
@@ -1184,7 +1184,7 @@
       "answer": 3,
       "explanation": "ControlNet 為擴散模型加入邊緣、深度、姿勢等空間條件，讓構圖更可控。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q10",
@@ -1199,7 +1199,7 @@
       "answer": 1,
       "explanation": "ViT 將影像切成 patch，轉成類似 Token 的序列後交由 Transformer 處理。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q11",
@@ -1218,7 +1218,7 @@
       ],
       "explanation": "主體、場景、風格、光線與視角都能提供具體條件；電腦序號與畫面無關。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q12",
@@ -1236,7 +1236,7 @@
       ],
       "explanation": "潛在擴散先在較小的潛在空間去噪，再由解碼器還原成影像，可降低計算量。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q13",
@@ -1254,7 +1254,7 @@
       ],
       "explanation": "CFG 控制提示條件的影響強度；過高可能造成過飽和、失真並降低多樣性。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q14",
@@ -1273,7 +1273,7 @@
       ],
       "explanation": "著作權、造假與偏見都是重要議題；生成影像可以正常存檔。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w12-q15",
@@ -1291,7 +1291,7 @@
       ],
       "explanation": "負面提示詞引導模型遠離指定內容，但只能降低機率，無法保證。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-12/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q01",
@@ -1348,7 +1348,7 @@
       "answer": 0,
       "explanation": "Q、K、V 為查詢（Query）、鍵（Key）與值（Value），注意力由 Q 與 K 計算權重後加權 V。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q05",
@@ -1363,7 +1363,7 @@
       "answer": 1,
       "explanation": "多個注意力頭在不同子空間平行計算，可捕捉多種關聯。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q06",
@@ -1378,7 +1378,7 @@
       "answer": 3,
       "explanation": "Self-attention 對順序不敏感，需加入位置資訊才能區分詞的先後。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q07",
@@ -1393,7 +1393,7 @@
       "answer": 2,
       "explanation": "GPT 是 Generative Pre-trained Transformer，意即生成式預訓練 Transformer。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q08",
@@ -1408,7 +1408,7 @@
       "answer": 0,
       "explanation": "自迴歸模型每次預測下一個 Token，並將它接回輸入後繼續生成。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q09",
@@ -1423,7 +1423,7 @@
       "answer": 2,
       "explanation": "上下文視窗限制輸入與生成內容合計能納入的 Token 數量，超出的部分無法直接被參考。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q10",
@@ -1438,7 +1438,7 @@
       "answer": 1,
       "explanation": "因果遮罩讓每個位置只能參考自己與先前的 Token，符合逐步生成的條件。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q11",
@@ -1456,7 +1456,7 @@
       ],
       "explanation": "兩者都基於 Transformer：BERT 為編碼器架構，擅長理解；GPT 為解碼器架構，擅長生成。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q12",
@@ -1474,7 +1474,7 @@
       ],
       "explanation": "Transformer 以注意力直接連結各位置，訓練時可平行處理；它仍以梯度下降訓練。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q13",
@@ -1493,7 +1493,7 @@
       ],
       "explanation": "Transformer 區塊由注意力層、前饋網路、殘差連接與正規化等組成。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q14",
@@ -1511,7 +1511,7 @@
       ],
       "explanation": "常見做法是摘要、截斷或檢索相關內容；模型不會因此增加參數或永久記憶。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w13-q15",
@@ -1529,7 +1529,7 @@
       ],
       "explanation": "交叉注意力以一方的 Query 查詢另一方的 Key／Value，常見於翻譯與文生圖模型。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-13/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q01",
@@ -1586,7 +1586,7 @@
       "answer": 3,
       "explanation": "預訓練以大規模語料進行自監督學習，例如預測下一個 Token，建立通用能力。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q05",
@@ -1601,7 +1601,7 @@
       "answer": 2,
       "explanation": "微調在預訓練模型的基礎上更新參數，使其適應特定任務或領域。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q06",
@@ -1616,7 +1616,7 @@
       "answer": 1,
       "explanation": "LoRA（Low-Rank Adaptation）只訓練少量低秩矩陣，可大幅減少需訓練的參數。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q07",
@@ -1631,7 +1631,7 @@
       "answer": 0,
       "explanation": "RLHF 是 Reinforcement Learning from Human Feedback，以人類偏好引導模型行為。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q08",
@@ -1646,7 +1646,7 @@
       "answer": 3,
       "explanation": "知識蒸餾以大型「教師」模型的輸出訓練較小的「學生」模型，兼顧效能與成本。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q09",
@@ -1661,7 +1661,7 @@
       "answer": 2,
       "explanation": "模型以新資料訓練時，可能覆蓋先前學到的表示，使舊任務表現變差。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q10",
@@ -1676,7 +1676,7 @@
       "answer": 0,
       "explanation": "SFT 是 Supervised Fine-Tuning，以「指令與理想回應」的配對資料微調模型。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q11",
@@ -1695,7 +1695,7 @@
       ],
       "explanation": "PEFT 只訓練少量參數，例如 LoRA、Adapter 與 Prefix Tuning；完整預訓練需更新全部參數。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q12",
@@ -1714,7 +1714,7 @@
       ],
       "explanation": "RLHF 通常先收集偏好、訓練獎勵模型，再以強化學習最佳化；過程建立在預訓練權重之上。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q13",
@@ -1732,7 +1732,7 @@
       ],
       "explanation": "指令微調讓模型學會遵循指示，但會更新參數，也無法保證內容正確。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q14",
@@ -1750,7 +1750,7 @@
       ],
       "explanation": "DPO 直接以「較佳／較差」的回應配對最佳化模型，省去獨立的獎勵模型。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w14-q15",
@@ -1769,7 +1769,7 @@
       ],
       "explanation": "LoRA 只訓練並儲存少量附加權重，較省資源且便於切換，但仍需訓練資料。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-14/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q01",
@@ -1826,7 +1826,7 @@
       "answer": 0,
       "explanation": "幻覺是指模型輸出流暢、但與事實或來源不符的內容，因此需要查證。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q05",
@@ -1841,7 +1841,7 @@
       "answer": 2,
       "explanation": "對齊致力讓模型有用、誠實且避免傷害，行為符合人類意圖。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q06",
@@ -1856,7 +1856,7 @@
       "answer": 1,
       "explanation": "紅隊測試從攻擊者角度尋找有害輸出與漏洞，以便在上線前改善。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q07",
@@ -1871,7 +1871,7 @@
       "answer": 1,
       "explanation": "越獄是以特殊措辭誘使模型違反其安全規範。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q08",
@@ -1886,7 +1886,7 @@
       "answer": 3,
       "explanation": "深偽技術可合成人臉或聲音，可能被用於詐騙與散布不實資訊。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q09",
@@ -1901,7 +1901,7 @@
       "answer": 2,
       "explanation": "基準測試提供共同的任務與指標，但分數不一定完全反映實際使用的表現。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q10",
@@ -1916,7 +1916,7 @@
       "answer": 0,
       "explanation": "這種做法以 LLM 依評分標準評估輸出，速度快，但可能有偏誤，應搭配人工抽查。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q11",
@@ -1935,7 +1935,7 @@
       ],
       "explanation": "提供依據、查證來源與人工審閱都能降低風險；提高溫度反而可能增加錯誤。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q12",
@@ -1953,7 +1953,7 @@
       ],
       "explanation": "提示注入把惡意指令混入模型讀取的內容；模型規模無法完全避免，需多層防護。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q13",
@@ -1972,7 +1972,7 @@
       ],
       "explanation": "資料組成、既有刻板印象與標註過程都可能帶入偏見；螢幕尺寸與此無關。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q14",
@@ -1990,7 +1990,7 @@
       ],
       "explanation": "應保護病人隱私並由專業人員把關；AI輸出僅供輔助，不能取代專業判斷。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w15-q15",
@@ -2009,7 +2009,7 @@
       ],
       "explanation": "浮水印、來源憑證（如 C2PA）與揭露標示都能增加透明度；刪除紀錄會更難追溯。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-15/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q01",
@@ -2066,7 +2066,7 @@
       "answer": 3,
       "explanation": "LLMOps 將 MLOps 的理念延伸到 LLM 應用，涵蓋提示版本、評估、成本與監測。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q05",
@@ -2081,7 +2081,7 @@
       "answer": 2,
       "explanation": "量化把權重由較高精度（如 FP16）轉為較低精度（如 INT8、INT4），以節省記憶體。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q06",
@@ -2096,7 +2096,7 @@
       "answer": 0,
       "explanation": "TTFT 是 Time To First Token，影響使用者感受到的回應速度。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q07",
@@ -2111,7 +2111,7 @@
       "answer": 1,
       "explanation": "串流會在 Token 生成後陸續送出，縮短等待感，但不影響內容正確性。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q08",
@@ -2126,7 +2126,7 @@
       "answer": 1,
       "explanation": "開放權重代表可取得權重，但不一定公開訓練資料與程式碼，使用前仍應閱讀授權條款。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q09",
@@ -2141,7 +2141,7 @@
       "answer": 3,
       "explanation": "逐字生成時，KV Cache 避免重算先前 Token 的 Key 與 Value，以記憶體換取速度。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q10",
@@ -2156,7 +2156,7 @@
       "answer": 2,
       "explanation": "模型卡記錄預期用途、訓練資料概況、評估結果與限制，幫助使用者負責任地選用。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q11",
@@ -2175,7 +2175,7 @@
       ],
       "explanation": "多數服務依模型以及輸入、輸出 Token 數計價；字型顏色不影響計費。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q12",
@@ -2194,7 +2194,7 @@
       ],
       "explanation": "延遲、成本、品質與安全性都會影響服務，需持續追蹤。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q13",
@@ -2212,7 +2212,7 @@
       ],
       "explanation": "量化能節省資源並常可加速推論，但降低精度可能帶來品質損失。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q14",
@@ -2230,7 +2230,7 @@
       ],
       "explanation": "本地部署有利於資料控管與離線使用，但需要足夠的硬體，能力也受模型大小限制。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w16-q15",
@@ -2248,7 +2248,7 @@
       ],
       "explanation": "SLM 參數較少、部署成本較低，適合邊緣裝置或特定任務。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-16/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q01",
@@ -2305,7 +2305,7 @@
       "answer": 1,
       "explanation": "RAG 是檢索增強生成（Retrieval-Augmented Generation），結合資料檢索與文字生成。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q05",
@@ -2320,7 +2320,7 @@
       "answer": 0,
       "explanation": "少樣本提示在輸入中放入幾個範例，讓模型依樣完成任務，不會更新權重。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q06",
@@ -2335,7 +2335,7 @@
       "answer": 1,
       "explanation": "思維鏈提示引導模型列出中間步驟，常有助於多步驟推理，但步驟仍可能有錯。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q07",
@@ -2350,7 +2350,7 @@
       "answer": 2,
       "explanation": "系統提示由開發者設定，用於規範角色、語氣、範圍與限制。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q08",
@@ -2365,7 +2365,7 @@
       "answer": 3,
       "explanation": "將文件切成適當大小的段落，便於嵌入與檢索，切割方式會影響檢索品質。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q09",
@@ -2380,7 +2380,7 @@
       "answer": 2,
       "explanation": "向量資料庫儲存嵌入向量，並能快速找出語意相近的內容。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q10",
@@ -2395,7 +2395,7 @@
       "answer": 3,
       "explanation": "重排序器會更精細地評估查詢與候選段落的相關性，再把最相關的交給模型。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q11",
@@ -2414,7 +2414,7 @@
       ],
       "explanation": "RAG 先建立索引，提問時再檢索並結合上下文生成，不需重新預訓練。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q12",
@@ -2433,7 +2433,7 @@
       ],
       "explanation": "任務、背景與輸出格式有助於得到符合需求的回應；敏感資料不應放入提示。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q13",
@@ -2451,7 +2451,7 @@
       ],
       "explanation": "RAG 將知識放在外部文件，便於更新與引用；微調則需準備資料並更新權重。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q14",
@@ -2469,7 +2469,7 @@
       ],
       "explanation": "混合搜尋結合關鍵字的精確比對與向量的語意比對，互補不足。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w17-q15",
@@ -2487,7 +2487,7 @@
       ],
       "explanation": "上下文學習只利用當次輸入的資訊，權重不變，對話結束後不會留在模型中。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-17/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q01",
@@ -2544,7 +2544,7 @@
       "answer": 2,
       "explanation": "AI代理可依目標規劃、呼叫工具並根據結果調整下一步。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q05",
@@ -2559,7 +2559,7 @@
       "answer": 1,
       "explanation": "模型輸出函式名稱與參數，再由應用程式實際執行，並把結果交回模型。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q06",
@@ -2574,7 +2574,7 @@
       "answer": 3,
       "explanation": "MCP 是開放協定，讓AI應用能以一致的介面連接不同的工具與資料來源。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q07",
@@ -2589,7 +2589,7 @@
       "answer": 1,
       "explanation": "在重要決策保留人工審核，可降低自動化錯誤造成的影響。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q08",
@@ -2604,7 +2604,7 @@
       "answer": 0,
       "explanation": "推理模型會花較多 Token 與時間逐步推理，適合複雜問題，但仍可能出錯。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q09",
@@ -2619,7 +2619,7 @@
       "answer": 3,
       "explanation": "多代理系統讓不同代理擔任規劃、執行、檢查等角色，但也會增加成本與協調難度。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q10",
@@ -2634,7 +2634,7 @@
       "answer": 0,
       "explanation": "上下文工程統籌指令、檢索資料、工具結果與記憶等內容，讓模型取得完成任務所需的資訊。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q11",
@@ -2653,7 +2653,7 @@
       ],
       "explanation": "代理通常由模型負責決策，搭配工具執行動作，並以記憶保存任務狀態。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q12",
@@ -2672,7 +2672,7 @@
       ],
       "explanation": "揭露使用情形、驗證產出與查核引用，才能維持學術誠信；虛構數據屬於造假。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q13",
@@ -2690,7 +2690,7 @@
       ],
       "explanation": "最小權限與人工確認能限制錯誤或攻擊的影響；操作紀錄則有助於追蹤問題。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q14",
@@ -2708,7 +2708,7 @@
       ],
       "explanation": "ReAct 結合 Reasoning 與 Acting，以觀察結果決定後續步驟；它與前端框架 React 無關。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     },
     {
       "id": "curriculum-w18-q15",
@@ -2726,7 +2726,7 @@
       ],
       "explanation": "AI產生的程式碼需經測試與審查；能執行不代表正確，金鑰等機密也不應放入提示。",
       "category": "genai",
-      "source": "supplement/genai-terms"
+      "source": "curriculum/week-18/genai-terms.md"
     }
   ]
 }

@@ -7,6 +7,11 @@ All notable changes to this project will be documented in this file.
 ### Added
 - 第 9–18 週題庫各增加 12 題生成式AI專有名詞（每週共 15 題：10 單選 + 5 多選），題庫總數 174 題
 - 測驗與題庫管理支援多選題，須全部選對才計分
+- 第 9–18 週新增生成式AI名詞解說（`genai-terms.md`，104 個名詞），可下載並供 AI 助教引用
+- AI 助教搭配本機小型語言模型（Qwen3-1.7B，CPU 執行、免 API 金鑰），依檢索到的教材整理回答
+
+### Fixed
+- AI 助教遇到教材沒有的名詞或無關問題時會直接說明，不再引用不相關的段落
 
 ## [0.3.0] - 2026-03-07
 

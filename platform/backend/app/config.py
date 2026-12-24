@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     backup_keep_daily: int = Field(default=14, ge=1, le=365)
     backup_keep_weekly: int = Field(default=8, ge=0, le=104)
     backup_keep_manual: int = Field(default=10, ge=1, le=100)
+    # Small language model served by llama.cpp on localhost. Empty = disabled.
+    # With a server binary and model path the app starts it; otherwise it only connects.
+    slm_base_url: str = ""
+    slm_server_bin: str = ""
+    slm_model_path: str = ""
+    slm_model_name: str = ""
+    slm_threads: int = Field(default=2, ge=1, le=64)
     cors_origins: str ="http://localhost:5173,https://dong-wei-yang.github.io,https://kevin19830331-ml-dl-viz-api.hf.space"
 
     model_config = {"env_file": ".env"}

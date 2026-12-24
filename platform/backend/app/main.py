@@ -143,6 +143,8 @@ async def lifespan(app: FastAPI):
         logger.exception("Core database initialization failed")
         raise
     rag_task = asyncio.create_task(_initialize_rag_background())
+    from app.llm import slm
+    slm_task = asyncio.create_task(slm.supervise_server())
     # Start daily web enrichment background task
     from app.rag.web_enricher import start_daily_enrichment
     start_daily_enrichment()
@@ -152,11 +154,12 @@ async def lifespan(app: FastAPI):
     logger.info("Core startup completed in %.0fms", (time.monotonic() - core_started) * 1000)
     yield
     stop_scheduler()
-    rag_task.cancel()
-    try:
-        await rag_task
-    except asyncio.CancelledError:
-        pass
+    for task in (rag_task, slm_task):
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
 
 
 app.router.lifespan_context = lifespan

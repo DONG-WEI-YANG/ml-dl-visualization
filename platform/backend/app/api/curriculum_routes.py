@@ -46,6 +46,10 @@ FILE_MAP = {
         "formats": [("assignment.pdf", "application/pdf"), ("assignment.md", "text/markdown")],
         "label": "作業",
     },
+    "genai-terms": {
+        "formats": [("genai-terms.md", "text/markdown")],
+        "label": "名詞解說",
+    },
     "rubric": {
         "formats": [("rubric.md", "text/markdown")],
         "label": "評量規準",

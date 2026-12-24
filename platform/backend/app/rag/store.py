@@ -66,7 +66,7 @@ def init_rag_tables():
 
 
 # File types that come from local curriculum (vs web enrichment)
-CURRICULUM_FILE_TYPES = {"lecture", "slides", "assignment", "syllabus"}
+CURRICULUM_FILE_TYPES = {"lecture", "slides", "assignment", "syllabus", "glossary"}
 
 
 def ingest_chunks(chunks: list[dict]) -> int:
@@ -76,7 +76,7 @@ def ingest_chunks(chunks: list[dict]) -> int:
     # Only delete curriculum chunks — leave web enrichment (web-zh, web-en) intact
     curriculum_ids = [
         r[0] for r in conn.execute(
-            "SELECT id FROM rag_chunks WHERE file_type IN ('lecture','slides','assignment','syllabus')"
+            "SELECT id FROM rag_chunks WHERE file_type IN ('lecture','slides','assignment','syllabus','glossary')"
         ).fetchall()
     ]
     if curriculum_ids:
@@ -182,6 +182,50 @@ def search_fts(query: str, week: int | None = None, top_k: int = 5) -> list[dict
     ]
 
 
+def has_index() -> bool:
+    conn = get_db()
+    try:
+        return conn.execute("SELECT 1 FROM rag_chunks WHERE file_type = 'lecture' LIMIT 1").fetchone() is not None
+    finally:
+        conn.close()
+
+
+def search_term(term: str, week: int | None = None, top_k: int = 5) -> list[dict]:
+    """Chunks that actually mention a term, unlike search_fts which matches any character.
+
+    Tries the exact phrase, then accepts Chinese wording variants (過度擬合 / 過擬合)
+    when most character pairs appear in the same chunk.
+    """
+    latin = re.findall(r"[A-Za-z0-9]+", term)
+    runs = re.findall(r"[\u4e00-\u9fff\u3400-\u4dbf]+", term)
+    phrases = ([" ".join(latin)] if latin else []) + [" ".join(run) for run in runs]
+    if not phrases:
+        return []
+    pairs = {run[i:i + 2] for run in runs for i in range(len(run) - 1)}
+    queries = [(" AND ".join(f'"{p}"' for p in phrases), top_k)]
+    if len(pairs) > 1:
+        loose = " OR ".join(f'"{p[0]} {p[1]}"' for p in sorted(pairs))
+        if latin:
+            loose = f'"{phrases[0]}" AND ({loose})'
+        queries.append((loose, 40))
+    conn = get_db()
+    try:
+        for number, (match, limit) in enumerate(queries):
+            rows = conn.execute(
+                "SELECT c.id, c.content, c.week, c.file_type, c.title, c.source, f.rank AS score "
+                "FROM rag_fts f JOIN rag_chunks c ON f.chunk_id = c.id "
+                "WHERE rag_fts MATCH ? AND (? IS NULL OR c.week = ?) ORDER BY f.rank LIMIT ?",
+                (match, week, week, limit),
+            ).fetchall()
+            if number:
+                rows = [r for r in rows if sum(p in r["content"] for p in pairs) >= 0.6 * len(pairs)]
+            if rows:
+                return [dict(r) for r in rows[:top_k]]
+    finally:
+        conn.close()
+    return []
+
+
 def get_chunks_by_week(week: int) -> list[dict]:
     """Get all chunks for a specific week (for context injection)."""
     conn = get_db()
@@ -201,7 +245,7 @@ def get_stats() -> dict:
     ).fetchall()
     # Breakdown: curriculum vs web enrichment
     curriculum_count = conn.execute(
-        "SELECT COUNT(*) FROM rag_chunks WHERE file_type IN ('lecture','slides','assignment','syllabus')"
+        "SELECT COUNT(*) FROM rag_chunks WHERE file_type IN ('lecture','slides','assignment','syllabus','glossary')"
     ).fetchone()[0]
     web_count = conn.execute(
         "SELECT COUNT(*) FROM rag_chunks WHERE file_type IN ('web-zh','web-en')"

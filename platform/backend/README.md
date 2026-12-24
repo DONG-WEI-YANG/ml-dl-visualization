@@ -127,3 +127,15 @@ docker run -p 8000:8000 --env-file .env -e APP_ENV=production -v backend-data:/d
 ```
 
 Set production secrets first. Use the repository's Docker Compose setup to mount curriculum as well. Before updating an existing HF Space, follow [storage operations](../../docs/storage-operations.md); deployment is gated until verified backup and persistent storage migration. This release invalidates legacy JWTs, so existing sessions must log in again.
+
+## AI tutor: glossary and small language model
+
+With the `local` provider, `app/llm/local_provider.py` picks the first route that applies:
+
+1. Homework mode, greetings, debugging, discouraged students and high-risk topics: the NLP pipeline.
+2. "What is X" for a term in `curriculum/week-XX/genai-terms.md`: the curated entry, no model involved.
+3. "What is X" for a term found nowhere in the indexed material: an honest "not covered" reply.
+4. Other questions: the small language model rewrites the best-matching paragraphs. Off-topic questions are declined, and sentences with figures absent from the material are dropped.
+5. Model off, busy or failing: the NLP pipeline.
+
+The model runs in a llama.cpp server on localhost, started by the app when `SLM_SERVER_BIN` and `SLM_MODEL_PATH` are set. The HF image sets them; `scripts/fetch_slm.py` pins the server and model by SHA-256. For local development, start `llama-server` yourself and set `SLM_BASE_URL=http://127.0.0.1:<port>`. Without these variables the model is disabled. `GET /api/llm/model-info` reports its state under `slm`. To switch it off in production, set the Space variable `SLM_SERVER_BIN` to an empty value.

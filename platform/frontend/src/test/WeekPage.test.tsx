@@ -55,4 +55,14 @@ describe("WeekPage", () => {
     expect(screen.getByText("AI")).toBeInTheDocument();
     expect(screen.getByText("助教")).toBeInTheDocument();
   });
+
+  it("offers the glossary from week 9 on", async () => {
+    await renderWeekPage("9");
+    expect(screen.getByRole("link", { name: /名詞解說/ })).toHaveAttribute("href", expect.stringContaining("/week/9/genai-terms"));
+  });
+
+  it("hides the glossary before week 9", async () => {
+    await renderWeekPage("8");
+    expect(screen.queryByRole("link", { name: /名詞解說/ })).not.toBeInTheDocument();
+  });
 });
