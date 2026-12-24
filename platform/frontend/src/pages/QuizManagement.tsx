@@ -7,7 +7,7 @@ interface Question {
   week: number;
   question: string;
   options: string[];
-  answer: number;
+  answer: number | number[];
   explanation: string;
   category: string;
 }
@@ -18,22 +18,27 @@ const CATEGORY_LABELS: Record<string, string> = {
   concept: "觀念",
   application: "應用",
   code: "程式",
+  genai: "生成式AI",
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
   concept: "bg-blue-100 text-blue-700",
   application: "bg-green-100 text-green-700",
   code: "bg-purple-100 text-purple-700",
+  genai: "bg-amber-100 text-amber-700",
 };
 
 const EMPTY_FORM = {
   week: 1,
   question: "",
   options: ["", "", "", ""],
-  answer: 0,
+  multiple: false,
+  answers: [0],
   explanation: "",
   category: "concept",
 };
+
+const toIndexes = (answer: number | number[]) => (Array.isArray(answer) ? answer : [answer]);
 
 export default function QuizManagement() {
   const { user: me, token, logout } = useAuth();
@@ -111,7 +116,8 @@ export default function QuizManagement() {
       week: q.week,
       question: q.question,
       options: [...q.options],
-      answer: q.answer,
+      multiple: Array.isArray(q.answer),
+      answers: toIndexes(q.answer),
       explanation: q.explanation || "",
       category: q.category || "concept",
     });
@@ -121,13 +127,15 @@ export default function QuizManagement() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.options.some((o) => !o.trim())) { flash("請填寫所有選項", "err"); return; }
+    if (form.multiple && form.answers.length < 2) { flash("多選題至少需要 2 個正確答案", "err"); return; }
+    const answer = form.multiple ? form.answers : form.answers[0];
     try {
       if (editingId) {
         await authFetch(`/api/admin/quiz/questions/${editingId}`, "PUT", {
           week: form.week,
           question: form.question,
           options: form.options,
-          answer: form.answer,
+          answer,
           explanation: form.explanation || undefined,
           category: form.category,
         });
@@ -139,7 +147,7 @@ export default function QuizManagement() {
           week: form.week,
           question: form.question,
           options: form.options,
-          answer: form.answer,
+          answer,
           explanation: form.explanation || undefined,
           category: form.category,
         });
@@ -162,6 +170,18 @@ export default function QuizManagement() {
       flash((err as Error).message || "刪除失敗", "err");
     }
   };
+
+  const toggleAnswer = (index: number) => {
+    if (!form.multiple) { setForm({ ...form, answers: [index] }); return; }
+    const answers = form.answers.includes(index)
+      ? form.answers.filter((i) => i !== index)
+      : [...form.answers, index].sort((a, b) => a - b);
+    setForm({ ...form, answers });
+  };
+
+  const setMultiple = (multiple: boolean) =>
+    // Single choice always needs exactly one marked option.
+    setForm({ ...form, multiple, answers: multiple ? form.answers : [form.answers[0] ?? 0] });
 
   const setOption = (index: number, value: string) => {
     const newOptions = [...form.options];
@@ -268,7 +288,7 @@ export default function QuizManagement() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-gray-500 text-xs">
-                    {q.options[q.answer] ? `${String.fromCharCode(65 + q.answer)}. ${q.options[q.answer]}` : "-"}
+                    {toIndexes(q.answer).filter((i) => q.options[i]).map((i) => `${String.fromCharCode(65 + i)}. ${q.options[i]}`).join("、") || "-"}
                   </td>
                   <td className="px-4 py-3 text-right space-x-1">
                     <button
@@ -324,6 +344,7 @@ export default function QuizManagement() {
                   <option value="concept">觀念</option>
                   <option value="application">應用</option>
                   <option value="code">程式</option>
+                  <option value="genai">生成式AI</option>
                 </select>
               </div>
             </div>
@@ -338,14 +359,21 @@ export default function QuizManagement() {
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">選項 *</label>
+              <div className="flex items-center justify-between">
+                <span className="block text-sm font-medium text-gray-700">選項 *</span>
+                <label className="flex items-center gap-1.5 text-sm text-gray-700">
+                  <input type="checkbox" checked={form.multiple} onChange={(e) => setMultiple(e.target.checked)} />
+                  多選題
+                </label>
+              </div>
               {form.options.map((opt, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <input
-                    type="radio"
+                    type={form.multiple ? "checkbox" : "radio"}
                     name="answer"
-                    checked={form.answer === i}
-                    onChange={() => setForm({ ...form, answer: i })}
+                    aria-label={`選項 ${String.fromCharCode(65 + i)} 為正確答案`}
+                    checked={form.answers.includes(i)}
+                    onChange={() => toggleAnswer(i)}
                     className="text-blue-500 focus:ring-blue-500"
                   />
                   <span className="text-sm font-medium text-gray-500 w-5">{String.fromCharCode(65 + i)}.</span>
@@ -358,7 +386,7 @@ export default function QuizManagement() {
                   />
                 </div>
               ))}
-              <p className="text-xs text-gray-400">選取圓鈕以標記正確答案</p>
+              <p className="text-xs text-gray-400">{form.multiple ? "勾選所有正確答案（至少 2 個）" : "選取圓鈕以標記正確答案"}</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">解析</label>

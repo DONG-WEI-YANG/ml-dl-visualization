@@ -5,8 +5,12 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-SEED_VERSION = '2026-09-20.1'
+from app.quiz.answers import encode_answer, validate_answer
+
+SEED_VERSION = '2026-12-24.1'
 MIN_QUESTIONS_PER_WEEK = 3
+# Generative-AI terminology is a supplement; the weekly lectures do not all cover it.
+GENAI_SOURCE = 'supplement/genai-terms'
 SEED_PATH = Path(__file__).with_name('seed_v1.json')
 
 
@@ -34,10 +38,11 @@ def validate_seed(bundle: dict) -> None:
         options = q.get('options')
         if not isinstance(options, list) or not 2 <= len(options) <= 6 or any(not isinstance(o, str) or not o.strip() for o in options) or len(set(options)) != len(options):
             raise ValueError('Invalid quiz options')
-        answer = q.get('answer')
-        if type(answer) is not int or not 0 <= answer < len(options):
-            raise ValueError('Invalid quiz answer')
-        if q.get('source') != f'curriculum/week-{week:02d}/lecture.md':
+        try:
+            validate_answer(options, q.get('answer'))
+        except ValueError as exc:
+            raise ValueError('Invalid quiz answer') from exc
+        if q.get('source') not in (f'curriculum/week-{week:02d}/lecture.md', GENAI_SOURCE):
             raise ValueError('Invalid curriculum provenance')
         counts[week] += 1
     if set(counts) != set(range(1, 19)) or min(counts.values()) < MIN_QUESTIONS_PER_WEEK:
@@ -61,10 +66,10 @@ def seed_quiz_questions(conn: sqlite3.Connection, *, bundle: dict | None = None)
     inserted = 0
     for q in bundle['questions']:
         cursor = conn.execute(
-            'INSERT INTO quiz_questions (id, week, question, options, answer, explanation, category) '
-            'VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING',
+            'INSERT INTO quiz_questions (id, week, question, options, answer, answers, explanation, category) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING',
             (q['id'], q['week'], q['question'], json.dumps(q['options'], ensure_ascii=False),
-             q['answer'], q['explanation'], q['category']),
+             *encode_answer(q['answer']), q['explanation'], q['category']),
         )
         inserted += cursor.rowcount
     corrected = apply_seed_corrections(conn)

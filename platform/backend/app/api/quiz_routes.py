@@ -3,7 +3,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.auth.dependencies import get_current_user
 from app.analytics.tracker import record_event
 from app.analytics.models import LearningEvent
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictInt
 from app.quiz.questions import get_questions_for_week, grade_quiz
 
 router = APIRouter(prefix="/api/quiz", tags=["Quiz"])
@@ -18,7 +18,8 @@ async def quiz_questions(week: int):
 
 class QuizSubmission(BaseModel):
     week: int
-    answers: dict[str, int]  # question_id -> selected option index
+    # question_id -> selected option index, or a list of indexes for multiple choice
+    answers: dict[str, int | list[StrictInt]]
 
 
 @router.post("/submit")

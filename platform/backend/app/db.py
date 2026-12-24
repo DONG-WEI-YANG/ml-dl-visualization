@@ -139,6 +139,8 @@ def init_db():
         # Self-service sign-up: 'pending' accounts cannot log in until approved.
         ('users', 'approval_status', "TEXT NOT NULL DEFAULT 'approved'"),
         ('learning_events', 'semester', "TEXT NOT NULL DEFAULT ''"),
+        # JSON list of correct indexes for multiple-choice; '' means single choice via `answer`.
+        ('quiz_questions', 'answers', "TEXT NOT NULL DEFAULT ''"),
     ):
         columns = {r[1] for r in conn.execute(f'PRAGMA table_info({table})')}
         if column not in columns:

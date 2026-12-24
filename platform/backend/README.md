@@ -83,7 +83,7 @@ Model jobs run outside the event loop, with two concurrent jobs per process. Ove
 - `GET /week/{week}` - Get quiz questions
 - `POST /submit` - Submit and grade quiz
 
-Initialization inserts a validated, versioned baseline of 54 questions (3 per week) without replacing existing question IDs or teacher edits. See [quiz seed notes](app/quiz/README.md). No student accounts are created by seeding.
+Initialization inserts a validated, versioned baseline of 174 questions (3 per week for weeks 1–8, 15 per week for weeks 9–18) without replacing existing question IDs or teacher edits. See [quiz seed notes](app/quiz/README.md). No student accounts are created by seeding.
 
 ### RAG (`/api/rag`)
 - `POST /search` - Search curriculum

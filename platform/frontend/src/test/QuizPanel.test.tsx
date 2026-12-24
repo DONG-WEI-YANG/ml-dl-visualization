@@ -104,4 +104,36 @@ describe("QuizPanel", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("批改失敗");
     expect(screen.getByText(/已作答 2\/2/)).toBeInTheDocument();
   });
+
+  it("supports multiple-choice selection, submission and missed-option feedback", async () => {
+    mockFetchAPI.mockResolvedValueOnce({
+      questions: [
+        { id: "m1", question: "哪些是生成模型？", options: ["GAN", "K-means", "VAE"], category: "genai", question_type: "multiple" },
+      ],
+    });
+    render(<QuizPanel week={11} />);
+    await screen.findByText(/哪些是生成模型/);
+    expect(screen.getByText("多選")).toBeInTheDocument();
+    expect(screen.getByText("生成式AI")).toBeInTheDocument();
+
+    const kmeans = screen.getByRole("checkbox", { name: /K-means/ });
+    fireEvent.click(kmeans);
+    fireEvent.click(kmeans);
+    expect(screen.getByText(/已作答 0\/1/)).toBeInTheDocument();
+    expect(screen.getByText("提交答案")).toBeDisabled();
+
+    fireEvent.click(kmeans);
+    fireEvent.click(screen.getByRole("checkbox", { name: /GAN/ }));
+    expect(screen.getByText(/已作答 1\/1/)).toBeInTheDocument();
+
+    mockFetchAPI.mockResolvedValueOnce({
+      score: 0, total: 1, percentage: 0,
+      results: [{ id: "m1", correct: false, correct_answer: [0, 2], user_answer: [0, 1], explanation: "解析" }],
+    });
+    fireEvent.click(screen.getByText("提交答案"));
+    await screen.findByText(/0\/1 \(0%\)/);
+    expect(mockFetchAPI).toHaveBeenLastCalledWith("/api/quiz/submit", { week: 11, answers: { m1: [0, 1] } }, "test-token");
+    expect(screen.getByRole("checkbox", { name: /VAE/ })).toHaveTextContent("漏選");
+    expect(screen.getByRole("checkbox", { name: /GAN/ })).not.toHaveTextContent("漏選");
+  });
 });

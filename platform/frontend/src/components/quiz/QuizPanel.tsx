@@ -2,10 +2,13 @@ import { useState, useEffect, useCallback } from "react";
 import { fetchAPI } from "../../lib/api";
 import { useAuth } from "../../hooks/useAuth";
 
+type Answer = number | number[];
+
 interface Question {
   id: string;
   question: string;
   options: string[];
+  question_type?: "single" | "multiple";
   category: string;
 }
 
@@ -13,13 +16,24 @@ interface GradeResult {
   score: number;
   total: number;
   percentage: number;
-  results: { id: string; correct: boolean; correct_answer: number; user_answer: number | null; explanation: string }[];
+  results: { id: string; correct: boolean; correct_answer: Answer; user_answer: Answer | null; explanation: string }[];
 }
+
+const CATEGORIES: Record<string, { label: string; badge: string }> = {
+  concept: { label: "概念", badge: "bg-blue-100 text-blue-600" },
+  application: { label: "應用", badge: "bg-green-100 text-green-600" },
+  genai: { label: "生成式AI", badge: "bg-amber-100 text-amber-700" },
+};
+const DEFAULT_CATEGORY = { label: "程式", badge: "bg-purple-100 text-purple-600" };
+const categoryOf = (category: string) => CATEGORIES[category] ?? DEFAULT_CATEGORY;
+
+const includesOption = (answer: Answer | null | undefined, index: number) =>
+  Array.isArray(answer) ? answer.includes(index) : answer === index;
 
 export default function QuizPanel({ week }: { week: number }) {
   const { token } = useAuth();
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [result, setResult] = useState<GradeResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<"load" | "submit" | null>(null);
@@ -54,6 +68,19 @@ export default function QuizPanel({ week }: { week: number }) {
     setLoading(false);
   };
 
+  const selectOption = (q: Question, index: number) => {
+    setAnswers((prev) => {
+      if (q.question_type !== "multiple") return { ...prev, [q.id]: index };
+      const current = prev[q.id];
+      const chosen = Array.isArray(current) ? current : [];
+      const next = chosen.includes(index) ? chosen.filter((i) => i !== index) : [...chosen, index].sort((a, b) => a - b);
+      // Clearing every option makes the question unanswered again.
+      const updated = { ...prev, [q.id]: next };
+      if (next.length === 0) delete updated[q.id];
+      return updated;
+    });
+  };
+
   const reset = () => {
     setAnswers({});
     setResult(null);
@@ -71,9 +98,6 @@ export default function QuizPanel({ week }: { week: number }) {
     }
     return categoryStats;
   };
-
-  const categoryLabel = (cat: string) =>
-    cat === "concept" ? "概念" : cat === "application" ? "應用" : "程式";
 
   if (questions.length === 0) {
     if (!error) return null;
@@ -114,36 +138,41 @@ export default function QuizPanel({ week }: { week: number }) {
         </p>
       )}
 
+      {questions.some((q) => q.question_type === "multiple") && (
+        <p className="mb-3 text-xs text-gray-500">標示「多選」的題目有兩個以上正確答案，須全部選對才計分。</p>
+      )}
+
       <div className="space-y-4">
         {questions.map((q, qi) => {
           const qResult = result?.results.find((r) => r.id === q.id);
+          const multiple = q.question_type === "multiple";
           return (
             <div key={q.id} className={`p-3 rounded-lg ${
               qResult ? (qResult.correct ? "bg-green-50" : "bg-red-50") : "bg-gray-50"
             }`}>
               <p className="text-sm font-medium mb-2 flex items-center gap-2">
                 <span>{qi + 1}. {q.question}</span>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded ${
-                  q.category === "concept" ? "bg-blue-100 text-blue-600" :
-                  q.category === "application" ? "bg-green-100 text-green-600" :
-                  "bg-purple-100 text-purple-600"
-                }`}>
-                  {q.category === "concept" ? "概念" : q.category === "application" ? "應用" : "程式"}
+                <span className={`shrink-0 text-[10px] px-1.5 py-0.5 rounded ${categoryOf(q.category).badge}`}>
+                  {categoryOf(q.category).label}
                 </span>
+                {multiple && (
+                  <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">多選</span>
+                )}
               </p>
-              <div className="space-y-1" role="radiogroup" aria-label={`Question ${qi + 1} options`}>
+              <div className="space-y-1" role={multiple ? "group" : "radiogroup"} aria-label={`Question ${qi + 1} options`}>
                 {q.options.map((opt, oi) => {
-                  const selected = answers[q.id] === oi;
-                  const isCorrect = qResult?.correct_answer === oi;
-                  const isWrong = qResult && !qResult.correct && qResult.user_answer === oi;
+                  const selected = includesOption(answers[q.id], oi);
+                  const isCorrect = includesOption(qResult?.correct_answer, oi);
+                  const isWrong = !!qResult && !isCorrect && includesOption(qResult.user_answer, oi);
+                  const isMissed = multiple && !!qResult && isCorrect && !includesOption(qResult.user_answer, oi);
 
                   return (
                     <button
                       key={oi}
-                      role="radio"
+                      role={multiple ? "checkbox" : "radio"}
                       aria-checked={selected}
                       disabled={!!result}
-                      onClick={() => setAnswers({ ...answers, [q.id]: oi })}
+                      onClick={() => selectOption(q, oi)}
                       className={`w-full text-left px-3 py-2 rounded text-sm border transition ${
                         result
                           ? isCorrect
@@ -156,8 +185,14 @@ export default function QuizPanel({ week }: { week: number }) {
                           : "border-gray-200 hover:border-gray-300"
                       }`}
                     >
+                      {multiple && (
+                        <span aria-hidden="true" className="mr-2 inline-flex h-4 w-4 items-center justify-center rounded-sm border border-current align-text-bottom text-xs leading-none">
+                          {selected ? "✓" : ""}
+                        </span>
+                      )}
                       <span className="font-mono mr-2">{String.fromCharCode(65 + oi)}.</span>
                       {opt}
+                      {isMissed && <span className="ml-2 text-xs font-medium">（漏選）</span>}
                     </button>
                   );
                 })}
@@ -191,7 +226,7 @@ export default function QuizPanel({ week }: { week: number }) {
                       : "bg-yellow-100 text-yellow-700"
                   }`}
                 >
-                  {categoryLabel(cat)} {stats.correct}/{stats.total}
+                  {categoryOf(cat).label} {stats.correct}/{stats.total}
                   {isStrong ? " ✓" : isWeak ? " ✗" : ""}
                 </span>
               );

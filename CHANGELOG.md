@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- 第 9–18 週題庫各增加 12 題生成式AI專有名詞（每週共 15 題：10 單選 + 5 多選），題庫總數 174 題
+- 測驗與題庫管理支援多選題，須全部選對才計分
+
 ## [0.3.0] - 2026-03-07
 
 ### Added

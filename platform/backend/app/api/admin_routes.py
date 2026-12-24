@@ -550,14 +550,15 @@ async def admin_list_questions(week: int | None = None, _user=Depends(require_ad
 
 @router.post("/quiz/questions")
 async def admin_create_question(body: dict, request: Request, _user=Depends(require_admin)):
+    from app.quiz.answers import validate_answer
     from app.quiz.questions import create_question
     required = {"id", "week", "question", "options", "answer"}
     if not required.issubset(body.keys()):
         raise HTTPException(400, "缺少必要欄位：" + "、".join(sorted(required - body.keys())))
-    if not isinstance(body["options"], list) or len(body["options"]) < 2:
-        raise HTTPException(400, "選項至少需要 2 個")
-    if not isinstance(body["answer"], int) or body["answer"] >= len(body["options"]):
-        raise HTTPException(400, "答案索引超出選項範圍")
+    try:
+        validate_answer(body["options"], body["answer"])
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
     try:
         q = create_question(body)
     except sqlite3.IntegrityError:
@@ -572,7 +573,10 @@ async def admin_create_question(body: dict, request: Request, _user=Depends(requ
 @router.put("/quiz/questions/{question_id}")
 async def admin_update_question(question_id: str, body: dict, request: Request, _user=Depends(require_admin)):
     from app.quiz.questions import update_question
-    q = update_question(question_id, body)
+    try:
+        q = update_question(question_id, body)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
     if not q:
         raise HTTPException(404, "題目不存在")
     ip = client_ip(request)

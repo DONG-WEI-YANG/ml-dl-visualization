@@ -1,5 +1,6 @@
 import json
 from app.db import get_db
+from app.quiz.answers import Answer, decode_answer, encode_answer, is_answer_correct, validate_answer
 
 
 def get_questions_for_week(week: int) -> list[dict]:
@@ -7,7 +8,7 @@ def get_questions_for_week(week: int) -> list[dict]:
     db = get_db()
     try:
         rows = db.execute(
-            "SELECT id, week, question, options, category FROM quiz_questions WHERE week = ? ORDER BY id",
+            "SELECT id, week, question, options, answer, answers, category FROM quiz_questions WHERE week = ? ORDER BY id",
             (week,),
         ).fetchall()
     finally:
@@ -18,6 +19,7 @@ def get_questions_for_week(week: int) -> list[dict]:
             "week": row["week"],
             "question": row["question"],
             "options": json.loads(row["options"]),
+            "question_type": "multiple" if isinstance(decode_answer(row), list) else "single",
             "category": row["category"],
         }
         for row in rows
@@ -38,18 +40,18 @@ def get_question_by_id(question_id: str) -> dict | None:
         "week": row["week"],
         "question": row["question"],
         "options": json.loads(row["options"]),
-        "answer": row["answer"],
+        "answer": decode_answer(row),
         "explanation": row["explanation"],
         "category": row["category"],
     }
 
 
-def grade_quiz(week: int, answers: dict[str, int]) -> dict:
+def grade_quiz(week: int, answers: dict[str, Answer]) -> dict:
     """Grade quiz answers against DB questions."""
     db = get_db()
     try:
         rows = db.execute(
-            "SELECT id, question, options, answer, explanation FROM quiz_questions WHERE week = ? ORDER BY id",
+            "SELECT id, question, options, answer, answers, explanation FROM quiz_questions WHERE week = ? ORDER BY id",
             (week,),
         ).fetchall()
     finally:
@@ -62,7 +64,8 @@ def grade_quiz(week: int, answers: dict[str, int]) -> dict:
         if not q:
             continue
         options = json.loads(q["options"])
-        if selected < 0 or selected >= len(options):
+        indexes = selected if isinstance(selected, list) else [selected]
+        if any(i < 0 or i >= len(options) for i in indexes):
             raise ValueError(f"題目 {qid} 的選項索引超出範圍")
 
     results = []
@@ -72,15 +75,18 @@ def grade_quiz(week: int, answers: dict[str, int]) -> dict:
     for qid, q in questions.items():
         selected = answers.get(qid)
         opts = json.loads(q["options"])
-        is_correct = selected is not None and selected == q["answer"]
+        answer = decode_answer(q)
+        is_correct = is_answer_correct(answer, selected)
         if is_correct:
             correct += 1
         results.append({
             "id": qid,
             "correct": is_correct,
             "user_answer": selected,
-            "correct_answer": q["answer"],
-            "answer_text": opts[q["answer"]] if 0 <= q["answer"] < len(opts) else "",
+            "correct_answer": answer,
+            "answer_text": "、".join(
+                opts[i] for i in (answer if isinstance(answer, list) else [answer]) if 0 <= i < len(opts)
+            ),
             "explanation": q["explanation"],
         })
 
@@ -101,9 +107,10 @@ def create_question(data: dict) -> dict | None:
     db = get_db()
     try:
         db.execute(
-            "INSERT INTO quiz_questions (id, week, question, options, answer, explanation, category) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO quiz_questions (id, week, question, options, answer, answers, explanation, category) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (data["id"], data["week"], data["question"], json.dumps(data["options"], ensure_ascii=False),
-             data["answer"], data.get("explanation", ""), data.get("category", "concept")),
+             *encode_answer(data["answer"]), data.get("explanation", ""), data.get("category", "concept")),
         )
         db.commit()
     finally:
@@ -112,13 +119,21 @@ def create_question(data: dict) -> dict | None:
 
 
 def update_question(question_id: str, data: dict) -> dict | None:
-    """Update an existing quiz question."""
+    """Update an existing quiz question; raises ValueError if the answer no longer fits the options."""
+    if "answer" in data or "options" in data:
+        current = get_question_by_id(question_id)
+        if current is None:
+            return None
+        validate_answer(data.get("options", current["options"]), data.get("answer", current["answer"]))
     fields = []
     values = []
-    for key in ("week", "question", "answer", "explanation", "category"):
+    for key in ("week", "question", "explanation", "category"):
         if key in data:
             fields.append(f"{key} = ?")
             values.append(data[key])
+    if "answer" in data:
+        fields.extend(("answer = ?", "answers = ?"))
+        values.extend(encode_answer(data["answer"]))
     if "options" in data:
         fields.append("options = ?")
         values.append(json.dumps(data["options"], ensure_ascii=False))
@@ -163,7 +178,7 @@ def list_all_questions(week: int | None = None) -> list[dict]:
             "week": row["week"],
             "question": row["question"],
             "options": json.loads(row["options"]),
-            "answer": row["answer"],
+            "answer": decode_answer(row),
             "explanation": row["explanation"],
             "category": row["category"],
         }
